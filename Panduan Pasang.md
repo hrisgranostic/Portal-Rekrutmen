@@ -31,6 +31,16 @@ Buka `index.html` di browser. Selama `API_URL` masih kosong, website jalan di mo
 
 Setiap kali `Code.gs` diubah: **Deploy > Manage deployments > Edit > Version: New version > Deploy** (URL tetap sama).
 
+## Update Code.gs (misalnya setelah ada kolom data pelamar baru)
+
+1. Tempel isi `Code.gs` terbaru ke Apps Script, klik **Save**.
+2. Pilih fungsi **setup**, klik **Run**. Kolom baru ditambahkan di ujung kanan sheet, data lama tidak bergeser. (Kalau lupa, kolom baru juga otomatis ditambahkan saat ada yang menyimpan data.)
+3. **Deploy > Manage deployments > Edit (ikon pensil) > Version: New version > Deploy**. Tanpa langkah ini, website masih pakai Code.gs versi lama.
+
+## Lowongan di website masih 0 posisi?
+
+Berarti sheet **Jobs** masih kosong. Jalankan fungsi **isiPosisiPMU** sekali dari Apps Script (langkah 4), atau tambah posisi lewat **Dashboard admin > Kelola lowongan**. Lalu refresh website.
+
 ## Tambah atau ganti password admin
 
 Di Apps Script, buat fungsi kecil lalu jalankan:

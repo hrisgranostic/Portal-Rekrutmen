@@ -42,7 +42,7 @@ nav.menu a.on{background:var(--mist);color:var(--green-d);font-weight:600}
 .hero{background:var(--green);color:var(--on-green)}
 .hero h1{color:#fff;max-width:20ch}
 .hero p{max-width:60ch;margin:0 0 20px;color:#e7fff3}
-.search{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;max-width:1100px}
+.search{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;max-width:640px}
 .search input,.search select{background:#fff;color:#0b0b10;border:0}
 /* forms */
 label{display:block;font-weight:500;font-size:15px;margin:0 0 6px}
@@ -2478,7 +2478,7 @@ const CONFIG={
 <p>(selanjutnya disebut <b>"Peraturan Yang Berlaku"</b>).</p>
 
 <h2>1. Tujuan Pemrosesan</h2>
-<p>Data pribadi saya diproses untuk keperluan proses rekrutmen dan seleksi atas lowongan yang saya lamar, baik lowongan umum maupun lowongan internal, yaitu meliputi seleksi administrasi, psikotes, wawancara, pemeriksaan kesehatan, penawaran kerja (<i>offering</i>), serta komunikasi terkait status lamaran saya (<b>"Tujuan"</b>). Data saya hanya diproses sebatas yang diperlukan untuk Tujuan tersebut.</p>
+<p>Data pribadi saya diproses untuk keperluan proses rekrutmen dan seleksi atas lowongan yang saya lamar, yaitu meliputi seleksi administrasi, psikotes, wawancara, pemeriksaan kesehatan, penawaran kerja (<i>offering</i>), serta komunikasi terkait status lamaran saya (<b>"Tujuan"</b>). Data saya hanya diproses sebatas yang diperlukan untuk Tujuan tersebut.</p>
 <p>Untuk menjalankan Tujuan, data saya dapat dibagikan secara terbatas kepada pihak ketiga yang mendukung proses rekrutmen, misalnya penyedia layanan psikotes, klinik atau laboratorium pemeriksaan kesehatan, serta penyedia layanan penyimpanan data berbasis <i>cloud</i>. Pihak ketiga tersebut hanya boleh menggunakan data saya untuk Tujuan di atas dan wajib menjaga kerahasiaannya.</p>
 
 <h2>2. Jenis Data Pribadi yang Diproses</h2>
@@ -2562,8 +2562,14 @@ const stageOf=k=>STAGES.find(s=>s.k===k)||STAGES[0];
 const finalOf=k=>k==='Hired'?'Lolos':k==='Rejected'?'Gagal':'In Progress';
 const ALASAN=['Dekat dengan domisili','Dekat dengan keluarga / tempat tinggal orang tua','Pernah tinggal atau kuliah di kota ini','Siap ditempatkan di mana saja','Lainnya'];
 const KOTA=['Jakarta','Bogor','Depok','Tangerang','Bekasi','Bandung','Semarang','Yogyakarta','Surabaya','Malang','Denpasar','Medan','Palembang','Pekanbaru','Batam','Balikpapan','Samarinda','Makassar','Manado'];
-const lok=j=>j.Lokasi||'Penempatan diatur HR';
+const lok=j=>j.Lokasi||'Penempatan fleksibel';
 const EDU=['SD','SMP','SMA/SMK','D1','D2','D3','D4/S1','S2','S3'];
+const AGAMA=['Islam','Kristen Protestan','Katolik','Hindu','Buddha','Konghucu','Kepercayaan lainnya'];
+const NIKAH=['Belum menikah','Menikah','Cerai hidup','Cerai mati'];
+const HUB=['Orang tua','Suami / istri','Saudara kandung','Kerabat','Teman','Lainnya'];
+const SIAP=['Segera','Dalam 2 minggu','Dalam 1 bulan','Lebih dari 1 bulan'];
+const SIMS=['A','B1','B2','C'];
+const PROFILE_FIELDS=['Nama_Lengkap','Tempat_Lahir','Tgl_Lahir','Jenis_Kelamin','Agama','Status_Nikah','Kewarganegaraan','No_WA','Alamat_KTP','Alamat','Kota_Domisili','Pendidikan','Nama_Sekolah','Jurusan','Tahun_Lulus','Nilai_Akhir','Nama_Darurat','Hubungan_Darurat','No_Darurat','SIM','Bersedia_Luar_Kota','Siap_Kerja','Ekspektasi_Gaji','Simpan_Data'];
 const HQ=[
  {k:'Sakit_Berat',d:'Detail_Sakit',t:'Pernah sakit keras/berat atau rawat inap dalam 2 tahun terakhir?',ph:'Sebutkan penyakit / alasan rawat inap dan kapan'},
  {k:'Riwayat_Kecelakaan',d:'Detail_Kecelakaan',t:'Pernah mengalami kecelakaan kerja atau lalu lintas yang berdampak pada fisik?',ph:'Ceritakan singkat kejadian dan dampaknya'},
@@ -2572,6 +2578,7 @@ const HQ=[
 
 /* ============ UTIL ============ */
 const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=p=>p+'-'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();
 const pad=n=>String(n).padStart(2,'0');
@@ -2612,7 +2619,7 @@ const Local=(()=>{
   function seed(){
     const d=new Date(),day=864e5,t=x=>new Date(d.getTime()+x*day).toISOString();
     const jobs=POSISI_PMU.map(([dep,jud,des,kua],i)=>({Job_ID:'JOB-PMU-'+String(i+1).padStart(2,'0'),Judul_Posisi:jud,Perusahaan:CONFIG.NAMA_PERUSAHAAN,Tipe:'Internal',Departemen:dep,Lokasi:'',Deskripsi:des,Kualifikasi:kua,Tgl_Buka:t(-1),Batas_Waktu_Tutup:t(30),Status_Job:'Open'}));
-    const mk=(i,n,edu,stage,daysAgo,ya)=>({u:{User_ID:'USR-DEMO'+i,NIK:'3171000000000'+(100+i),Nama_Lengkap:n,Email:'contoh'+i+'@mail.test',Password_Hash:'',No_WA:'0812000000'+(10+i),Tempat_Lahir:'Bandung',Tgl_Lahir:'1998-0'+i+'-1'+i,Jenis_Kelamin:i%2?'Laki-laki':'Perempuan',Alamat:'Jl. Contoh No. '+i,Pendidikan:edu,Ekspektasi_Gaji:5500000+i*250000,URL_Foto:'',URL_CV:'',Created_At:t(-daysAgo)},
+    const mk=(i,n,edu,stage,daysAgo,ya)=>({u:{User_ID:'USR-DEMO'+i,NIK:'3171000000000'+(100+i),Nama_Lengkap:n,Email:'contoh'+i+'@mail.test',Password_Hash:'',No_WA:'0812000000'+(10+i),Tempat_Lahir:'Bandung',Tgl_Lahir:'1998-0'+i+'-1'+i,Jenis_Kelamin:i%2?'Laki-laki':'Perempuan',Alamat:'Jl. Contoh No. '+i,Alamat_KTP:'Jl. Contoh No. '+i,Kota_Domisili:'Bandung',Agama:'Islam',Status_Nikah:'Belum menikah',Kewarganegaraan:'WNI',Nama_Sekolah:'Universitas Contoh',Jurusan:'Contoh',Tahun_Lulus:'2020',Nilai_Akhir:'',Nama_Darurat:'Kontak Contoh',Hubungan_Darurat:'Orang tua',No_Darurat:'0813000000'+(10+i),SIM:'C',Bersedia_Luar_Kota:'Ya',Siap_Kerja:'Segera',Pendidikan:edu,Ekspektasi_Gaji:5500000+i*250000,URL_Foto:'',URL_CV:'',Created_At:t(-daysAgo)},
       h:{User_ID:'USR-DEMO'+i,Sakit_Berat:ya?'Ya':'Tidak',Detail_Sakit:ya?'Tifus, rawat inap 5 hari (2025)':'',Riwayat_Kecelakaan:'Tidak',Detail_Kecelakaan:'',Narkoba_Alkohol:'Tidak',Obat_Rutin:'Tidak',Detail_Obat:'',Kondisi_Khusus:'',Updated_At:t(-daysAgo)},
       a:{App_ID:'APP-DEMO'+i,User_ID:'USR-DEMO'+i,Job_ID:i===3?'JOB-PMU-18':'JOB-PMU-05',Pref_Kota_1:i===2?'Bandung':'Jakarta',Pref_Kota_2:'',Alasan_Pref:'Dekat dengan domisili',Ket_Alasan:'',Penempatan:'',Tgl_Apply:t(-daysAgo),Status_Tahapan:stage,Status_Akhir:finalOf(stage),Status_PDP:'Agreed',QR_Payload:n+' | 3171000000000'+(100+i)+' | '+t(-daysAgo)+' | PDP-DEMO'+i,QR_Img:'',URL_PDF_PDP:'',Catatan_Admin:'',Riwayat:[{s:'Applied',at:t(-daysAgo)}].concat(stage!=='Applied'?[{s:stage,at:t(-daysAgo+1)}]:[])}});
     const s=[mk(1,'Rina Contoh','D3','Screening',4,false),mk(2,'Budi Contoh','D4/S1','Applied',0,true),mk(3,'Andi Contoh','SMA/SMK','Interview HR',6,false)];
@@ -2632,7 +2639,7 @@ const Local=(()=>{
       if(!/^\d{16}$/.test(nik))err('NIK harus 16 digit angka.');
       if(x.users.some(u=>u.NIK===nik))err('NIK ini sudah terdaftar. Silakan masuk atau pakai Lupa Password.');
       if(x.users.some(u=>u.Email.toLowerCase()===email))err('Email ini sudah terdaftar.');
-      const u={User_ID:rid('USR'),NIK:nik,Nama_Lengkap:String(d.nama||'').trim(),Email:email,Password_Hash:await sha(email+'|'+d.password),No_WA:'',Tempat_Lahir:'',Tgl_Lahir:'',Jenis_Kelamin:'',Alamat:'',Pendidikan:'',Ekspektasi_Gaji:'',URL_Foto:'',URL_CV:'',Created_At:new Date().toISOString()};
+      const u={User_ID:rid('USR'),NIK:nik,Nama_Lengkap:String(d.nama||'').trim(),Email:email,Password_Hash:await sha(email+'|'+d.password),URL_Foto:'',URL_CV:'',Created_At:new Date().toISOString()};
       x.users.push(u);save();return{token:newSess(u.User_ID,'user'),role:'user'};
     },
     async 'auth.login'(_,d){
@@ -2664,7 +2671,7 @@ const Local=(()=>{
     },
     'me.saveProfile'(tok,d){
       const u=needUser(tok),x=db(),p=d.profile||{};
-      for(const k of['Nama_Lengkap','Tempat_Lahir','Tgl_Lahir','Jenis_Kelamin','Alamat','No_WA','Pendidikan','Ekspektasi_Gaji','Simpan_Data'])if(k in p)u[k]=String(p[k]).trim();
+      for(const k of PROFILE_FIELDS)if(k in p&&!(k==='Nama_Lengkap'&&!String(p[k]).trim()))u[k]=String(p[k]).trim();
       x.exps=x.exps.filter(e=>e.User_ID!==u.User_ID).concat((d.exps||[]).map(e=>({Exp_ID:e.Exp_ID||rid('EXP'),User_ID:u.User_ID,Nama_Perusahaan:e.Nama_Perusahaan,Jabatan:e.Jabatan,Tahun_Mulai:e.Tahun_Mulai,Tahun_Selesai:e.Tahun_Selesai,Uraian_Tugas:e.Uraian_Tugas})));
       save();return{ok:true};
     },
@@ -2717,7 +2724,7 @@ const Local=(()=>{
 })();
 
 /* ============ STATE & ROUTER ============ */
-const S={jobs:[],me:null,admin:null,adminTab:'dashboard',filters:{q:'',tipe:'',lok:''},af:{q:'',job:'',edu:'',stage:'',flag:''},sel:new Set()};
+const S={jobs:[],me:null,admin:null,adminTab:'dashboard',filters:{q:''},af:{q:'',job:'',edu:'',stage:'',flag:''},sel:new Set()};
 const ROUTES={lowongan:viewJobs,masuk:viewLogin,daftar:viewRegister,lupa:viewForgot,profil:viewProfile,kesehatan:viewHealth,lamaran:viewMyApps,admin:viewAdmin,'admin-masuk':viewAdminLogin};
 function go(h){if(location.hash==='#'+h)render();else location.hash=h}
 function setSession(s){session=s;if(s)store.set('pr_session',s);else store.del('pr_session')}
@@ -2744,32 +2751,24 @@ async function loadMe(){S.me=await api('me.get');return S.me}
 
 /* ============ LOWONGAN ============ */
 async function viewJobs(){
-  app(`<section class="hero band"><div class="wrap"><h1>Temukan pekerjaan berikutnya di sini</h1>
-  <p>Lowongan dari perusahaan kami dan mitra. Buat akun sekali, lengkapi profil, lalu lamar posisi yang cocok dan pantau statusnya kapan saja.</p>
-  <div class="search"><input id="fq" placeholder="Cari posisi, departemen, atau perusahaan" aria-label="Cari lowongan" value="${esc(S.filters.q)}">
-  <select id="ft" aria-label="Jenis lowongan"><option value="">Semua jenis lowongan</option><option value="Internal">Perusahaan kami</option><option value="Umum">Lowongan umum / mitra</option></select>
-  <select id="fd" aria-label="Departemen"><option value="">Semua departemen</option></select>
-  <select id="fl" aria-label="Lokasi"><option value="">Semua lokasi</option></select></div></div></section>
+  app(`<section class="hero band"><div class="wrap"><h1>Mari berkarier bersama kami</h1>
+  <p>Lihat posisi yang sedang dibuka dan kirim lamaran kamu secara online. Cukup buat akun, lengkapi profil sekali, lalu pantau perkembangan lamaran langsung dari sini.</p>
+  <div class="search"><input id="fq" placeholder="Cari posisi yang kamu minati" aria-label="Cari lowongan" value="${esc(S.filters.q)}"></div></div></section>
   <section class="band"><div class="wrap"><div class="row" style="margin-bottom:14px"><h2 style="margin:0">Lowongan</h2><span id="jcount" class="muted"></span>
   <label class="row small right" style="margin:0;font-weight:400"><input type="checkbox" id="fc" style="width:18px;min-height:18px;height:18px;accent-color:var(--green)"> Tampilkan yang sudah ditutup</label></div>
   <div id="jobs" class="jobs"></div></div></section>`);
   S.jobs=await api('jobs.list');
-  const locs=[...new Set(S.jobs.map(j=>j.Lokasi).filter(Boolean))].sort();
-  $('#fl').innerHTML+=locs.map(l=>`<option>${esc(l)}</option>`).join('');
-  const deps=[...new Set(S.jobs.map(j=>j.Departemen).filter(Boolean))];
-  $('#fd').innerHTML+=deps.map(d=>`<option>${esc(d)}</option>`).join('');
-  $('#ft').value=S.filters.tipe;$('#fl').value=S.filters.lok;$('#fd').value=S.filters.dep||'';
   const draw=()=>{
     const q=S.filters.q.toLowerCase(),showC=$('#fc').checked;
-    const list=S.jobs.filter(j=>(showC||jobState(j)!=='Closed')&&(!S.filters.tipe||j.Tipe===S.filters.tipe)&&(!S.filters.lok||j.Lokasi===S.filters.lok)&&(!S.filters.dep||j.Departemen===S.filters.dep)&&(!q||[j.Judul_Posisi,j.Departemen,j.Perusahaan,j.Lokasi].join(' ').toLowerCase().includes(q)))
+    const list=S.jobs.filter(j=>(showC||jobState(j)!=='Closed')&&(!q||[j.Judul_Posisi,j.Lokasi].join(' ').toLowerCase().includes(q)))
       .sort((a,b)=>({Open:0,Soon:1,Closed:2}[jobState(a)]-{Open:0,Soon:1,Closed:2}[jobState(b)])||new Date(a.Batas_Waktu_Tutup)-new Date(b.Batas_Waktu_Tutup)||S.jobs.indexOf(a)-S.jobs.indexOf(b));
     $('#jcount').textContent=list.length+' posisi';
-    $('#jobs').innerHTML=list.length?list.map(j=>`<article class="card job"><div class="row">${stateChip(j)}<span class="chip gray">${j.Tipe==='Umum'?'Lowongan umum':'Perusahaan kami'}</span></div>
-      <h3>${esc(j.Judul_Posisi)}</h3><div class="meta"><span>${esc(j.Perusahaan)}</span><span>${esc(j.Departemen)}</span><span>${esc(lok(j))}</span></div>
+    $('#jobs').innerHTML=list.length?list.map(j=>`<article class="card job"><div class="row">${stateChip(j)}</div>
+      <h3>${esc(j.Judul_Posisi)}</h3><div class="meta"><span>${esc(j.Perusahaan)}</span><span>${esc(lok(j))}</span></div>
       <div class="foot"><span class="small muted">Tutup ${esc(fmtDT(j.Batas_Waktu_Tutup))}</span><button class="ghost right" data-job="${esc(j.Job_ID)}">Lihat detail</button></div></article>`).join('')
-      :`<div class="empty" style="grid-column:1/-1">Belum ada lowongan yang cocok. Coba ubah kata kunci atau filter.</div>`;
+      :`<div class="empty" style="grid-column:1/-1">Belum ada lowongan yang cocok. Coba ubah kata kunci pencarian.</div>`;
   };
-  $('#fq').oninput=e=>{S.filters.q=e.target.value;draw()};$('#ft').onchange=e=>{S.filters.tipe=e.target.value;draw()};$('#fl').onchange=e=>{S.filters.lok=e.target.value;draw()};$('#fd').onchange=e=>{S.filters.dep=e.target.value;draw()};$('#fc').onchange=draw;
+  $('#fq').oninput=e=>{S.filters.q=e.target.value;draw()};$('#fc').onchange=draw;
   $('#jobs').onclick=e=>{const b=e.target.closest('[data-job]');if(b)openJob(b.dataset.job)};
   draw();
 }
@@ -2777,8 +2776,8 @@ const lines=t=>String(t||'').split('\n').filter(Boolean).map(l=>`<li>${esc(l)}</
 function openJob(id){
   const j=S.jobs.find(x=>x.Job_ID===id);if(!j)return;const st=jobState(j);
   const applied=S.me&&S.me.apps.some(a=>a.Job_ID===id);
-  modal(`<div class="head"><div style="flex:1"><div class="row" style="margin-bottom:8px">${stateChip(j)}<span class="chip gray">${j.Tipe==='Umum'?'Lowongan umum':'Perusahaan kami'}</span></div><h2>${esc(j.Judul_Posisi)}</h2>
-  <div class="meta"><span>${esc(j.Perusahaan)}</span><span>${esc(j.Departemen)}</span><span>${esc(lok(j))}</span></div></div><button class="x" data-close aria-label="Tutup">✕</button></div>
+  modal(`<div class="head"><div style="flex:1"><div class="row" style="margin-bottom:8px">${stateChip(j)}</div><h2>${esc(j.Judul_Posisi)}</h2>
+  <div class="meta"><span>${esc(j.Perusahaan)}</span><span>${j.Lokasi?'Penempatan: '+esc(j.Lokasi):'Penempatan fleksibel, kamu bisa pilih kota saat melamar'}</span></div></div><button class="x" data-close aria-label="Tutup">✕</button></div>
   <p class="small muted">Dibuka ${esc(fmtDT(j.Tgl_Buka))} · Batas pendaftaran ${esc(fmtDT(j.Batas_Waktu_Tutup))}</p>
   <h3>Deskripsi pekerjaan</h3><ul>${lines(j.Deskripsi)}</ul><h3>Kualifikasi</h3><ul>${lines(j.Kualifikasi)}</ul>
   <div class="row" style="margin-top:16px">${applied?'<span class="chip">Kamu sudah melamar posisi ini</span><a class="btn ghost" href="#lamaran">Lihat status</a>':st==='Open'?`<button id="applyBtn">Lamar posisi ini</button>`:`<button disabled>${st==='Soon'?'Belum dibuka':'Pendaftaran sudah ditutup'}</button>`}</div>`);
@@ -2786,7 +2785,7 @@ function openJob(id){
 }
 
 /* ============ ALUR LAMAR + PDP ============ */
-const PROFILE_REQ=[['Nama_Lengkap','Nama lengkap'],['NIK','NIK'],['Tempat_Lahir','Tempat lahir'],['Tgl_Lahir','Tanggal lahir'],['Jenis_Kelamin','Jenis kelamin'],['Alamat','Alamat domisili'],['No_WA','Nomor WhatsApp'],['Pendidikan','Pendidikan terakhir'],['Ekspektasi_Gaji','Ekspektasi gaji'],['URL_Foto','Foto profil'],['URL_CV','File CV']];
+const PROFILE_REQ=[['Nama_Lengkap','Nama lengkap'],['NIK','NIK'],['Tempat_Lahir','Tempat lahir'],['Tgl_Lahir','Tanggal lahir'],['Jenis_Kelamin','Jenis kelamin'],['Agama','Agama'],['Status_Nikah','Status pernikahan'],['Kewarganegaraan','Kewarganegaraan'],['No_WA','Nomor WhatsApp'],['Alamat_KTP','Alamat sesuai KTP'],['Alamat','Alamat domisili'],['Kota_Domisili','Kota domisili'],['Pendidikan','Pendidikan terakhir'],['Nama_Sekolah','Nama sekolah / kampus'],['Tahun_Lulus','Tahun lulus'],['Nama_Darurat','Nama kontak darurat'],['Hubungan_Darurat','Hubungan kontak darurat'],['No_Darurat','Nomor kontak darurat'],['Bersedia_Luar_Kota','Kesediaan ditempatkan di luar kota'],['Siap_Kerja','Kapan bisa mulai kerja'],['Ekspektasi_Gaji','Ekspektasi gaji'],['URL_Foto','Foto profil'],['URL_CV','File CV']];
 const missing=u=>PROFILE_REQ.filter(([k])=>!String(u[k]??'').trim()).map(x=>x[1]);
 async function startApply(j){
   if(!(session&&session.role==='user')){closeModal();toast('Masuk atau daftar dulu untuk melamar.');S.afterLogin=j.Job_ID;go('masuk');return}
@@ -2811,9 +2810,10 @@ function makeQR(text){const q=qrcode(0,'M');q.addData(unescape(encodeURIComponen
 function prefModal(j){
   const last=[...S.me.apps].sort((a,b)=>new Date(b.Tgl_Apply)-new Date(a.Tgl_Apply))[0]||{};
   modal(`<div class="head"><h2>Preferensi penempatan</h2><button class="x" data-close aria-label="Tutup">✕</button></div>
-  <p class="small muted">Langkah 1 dari 2 untuk melamar <b>${esc(j.Judul_Posisi)}</b>. Penempatan akhir ditentukan tim HR, tapi pilihan kamu jadi bahan pertimbangan.</p>
-  <form id="pf" novalidate><div class="grid2"><div class="field"><label class="req" for="k1">Kota pilihan utama</label><input id="k1" list="kotaList" autocomplete="off" value="${esc(last.Pref_Kota_1||'')}"></div>
-  <div class="field"><label for="k2">Kota pilihan kedua</label><input id="k2" list="kotaList" autocomplete="off" placeholder="Opsional" value="${esc(last.Pref_Kota_2||'')}"></div></div>
+  <p class="small muted">Langkah 1 dari 2 untuk melamar <b>${esc(j.Judul_Posisi)}</b>. ${j.Lokasi?`Kota penempatan yang dibuka untuk posisi ini: <b>${esc(j.Lokasi)}</b>. `:'Posisi ini penempatannya fleksibel, jadi silakan pilih kota yang kamu inginkan. '}Penempatan akhir ditentukan tim HR, dan pilihan kamu jadi bahan pertimbangan.</p>
+  <datalist id="kotaJob">${[...new Set(String(j.Lokasi||'').split(',').map(x=>x.trim()).filter(Boolean).concat(KOTA))].map(k=>`<option value="${esc(k)}">`).join('')}</datalist>
+  <form id="pf" novalidate><div class="grid2"><div class="field"><label class="req" for="k1">Kota pilihan utama</label><input id="k1" list="kotaJob" autocomplete="off" value="${esc(last.Pref_Kota_1||'')}"></div>
+  <div class="field"><label for="k2">Kota pilihan kedua</label><input id="k2" list="kotaJob" autocomplete="off" placeholder="Opsional" value="${esc(last.Pref_Kota_2||'')}"></div></div>
   <div class="field"><label class="req">Alasan memilih kota tersebut</label><div class="yn" id="alBox" style="flex-direction:column;align-items:stretch">${ALASAN.map(a=>`<label><input type="radio" name="al" value="${esc(a)}" ${last.Alasan_Pref===a?'checked':''}> ${esc(a)}</label>`).join('')}</div></div>
   <div class="field"><label for="ket" id="ketL">Keterangan tambahan</label><textarea id="ket" style="min-height:70px" placeholder="Misalnya: rumah saya di Cibinong, 20 menit dari pusat kota Bogor.">${esc(last.Ket_Alasan||'')}</textarea></div>
   <div class="err" id="per"></div><div class="row"><button>Lanjut ke persetujuan data</button><button type="button" class="ghost" data-close>Batal</button></div></form>`);
@@ -2905,19 +2905,47 @@ async function viewProfile(){
    <div class="field"><label for="cv" class="req">File CV</label><input type="file" id="cv" accept="application/pdf"><div class="hint" id="cvInfo">PDF, maksimal 5 MB.${u.URL_CV?' CV sudah terunggah. Pilih file baru untuk mengganti.':''}</div></div></div></div>
   <h3>Data diri</h3><div class="grid2">
    <div class="field"><label class="req" for="Nama_Lengkap">Nama lengkap sesuai KTP</label><input id="Nama_Lengkap"></div>
-   <div class="field"><label for="nikro">NIK</label><input id="nikro" value="${esc(u.NIK)}" disabled><div class="hint">NIK tidak bisa diubah. Hubungi tim rekrutmen kalau ada salah ketik.</div></div>
+   <div class="field"><label for="nikro">NIK (sesuai KTP)</label><input id="nikro" value="${esc(u.NIK)}" disabled><div class="hint">NIK diisi saat daftar dan tidak bisa diubah. Hubungi tim rekrutmen kalau ada salah ketik.</div></div>
    <div class="field"><label class="req" for="Tempat_Lahir">Tempat lahir</label><input id="Tempat_Lahir"></div>
    <div class="field"><label class="req" for="Tgl_Lahir">Tanggal lahir</label><input id="Tgl_Lahir" type="date"></div>
    <div class="field"><label class="req" for="Jenis_Kelamin">Jenis kelamin</label><select id="Jenis_Kelamin"><option value="">Pilih</option><option>Laki-laki</option><option>Perempuan</option></select></div>
+   <div class="field"><label class="req" for="Agama">Agama</label><select id="Agama"><option value="">Pilih</option>${AGAMA.map(e=>`<option>${e}</option>`).join('')}</select></div>
+   <div class="field"><label class="req" for="Status_Nikah">Status pernikahan</label><select id="Status_Nikah"><option value="">Pilih</option>${NIKAH.map(e=>`<option>${e}</option>`).join('')}</select></div>
+   <div class="field"><label class="req" for="Kewarganegaraan">Kewarganegaraan</label><select id="Kewarganegaraan"><option value="">Pilih</option><option>WNI</option><option>WNA</option></select></div>
    <div class="field"><label class="req" for="No_WA">Nomor WhatsApp aktif</label><input id="No_WA" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
-   <div class="field"><label class="req" for="Pendidikan">Pendidikan terakhir</label><select id="Pendidikan"><option value="">Pilih</option>${EDU.map(e=>`<option>${e}</option>`).join('')}</select></div>
-   <div class="field"><label class="req" for="Ekspektasi_Gaji">Ekspektasi gaji per bulan (Rp)</label><input id="Ekspektasi_Gaji" inputmode="numeric" placeholder="contoh: 6000000"></div></div>
-  <div class="field"><label class="req" for="Alamat">Alamat domisili</label><textarea id="Alamat" style="min-height:70px"></textarea></div>
+   <div class="field"><label for="emailro">Email</label><input id="emailro" value="${esc(u.Email)}" disabled></div></div>
+  <h3>Alamat</h3>
+  <div class="field"><label class="req" for="Alamat_KTP">Alamat sesuai KTP</label><textarea id="Alamat_KTP" style="min-height:70px" placeholder="Jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota/kabupaten, provinsi"></textarea></div>
+  <label class="row small" style="margin:-4px 0 12px;font-weight:400"><input type="checkbox" id="samaKTP" style="width:18px;min-height:18px;height:18px;accent-color:var(--green)"> Alamat domisili sama dengan alamat KTP</label>
+  <div class="field"><label class="req" for="Alamat">Alamat domisili (tempat tinggal sekarang)</label><textarea id="Alamat" style="min-height:70px"></textarea></div>
+  <div class="grid2"><div class="field"><label class="req" for="Kota_Domisili">Kota / kabupaten domisili</label><input id="Kota_Domisili" list="kotaList" autocomplete="off"></div><div></div></div>
+  <h3>Pendidikan terakhir</h3><div class="grid2">
+   <div class="field"><label class="req" for="Pendidikan">Jenjang</label><select id="Pendidikan"><option value="">Pilih</option>${EDU.map(e=>`<option>${e}</option>`).join('')}</select></div>
+   <div class="field"><label class="req" for="Nama_Sekolah">Nama sekolah / kampus</label><input id="Nama_Sekolah"></div>
+   <div class="field"><label for="Jurusan">Jurusan / program studi</label><input id="Jurusan" placeholder="Kosongkan kalau tidak ada"></div>
+   <div class="field"><label class="req" for="Tahun_Lulus">Tahun lulus</label><input id="Tahun_Lulus" inputmode="numeric" maxlength="4" placeholder="contoh: 2022"></div>
+   <div class="field"><label for="Nilai_Akhir">IPK / nilai rata-rata</label><input id="Nilai_Akhir" placeholder="Opsional, contoh: 3,45"></div></div>
+  <h3>Kontak darurat</h3><p class="small muted" style="margin-top:-4px">Orang yang bisa dihubungi kalau kamu sulit dihubungi. Pastikan orangnya sudah tahu ya.</p><div class="grid2">
+   <div class="field"><label class="req" for="Nama_Darurat">Nama</label><input id="Nama_Darurat"></div>
+   <div class="field"><label class="req" for="Hubungan_Darurat">Hubungan dengan kamu</label><select id="Hubungan_Darurat"><option value="">Pilih</option>${HUB.map(e=>`<option>${e}</option>`).join('')}</select></div>
+   <div class="field"><label class="req" for="No_Darurat">Nomor telepon / WhatsApp</label><input id="No_Darurat" inputmode="tel" placeholder="08xxxxxxxxxx"></div></div>
+  <h3>Informasi lain</h3><div class="grid2">
+   <div class="field"><label class="req" for="Bersedia_Luar_Kota">Bersedia ditempatkan di luar kota domisili?</label><select id="Bersedia_Luar_Kota"><option value="">Pilih</option><option>Ya</option><option>Tidak</option></select></div>
+   <div class="field"><label class="req" for="Siap_Kerja">Kapan bisa mulai bekerja?</label><select id="Siap_Kerja"><option value="">Pilih</option>${SIAP.map(e=>`<option>${e}</option>`).join('')}</select></div>
+   <div class="field"><label class="req" for="Ekspektasi_Gaji">Ekspektasi gaji per bulan (Rp)</label><input id="Ekspektasi_Gaji" inputmode="numeric" placeholder="contoh: 6000000"></div>
+   <div class="field"><label>SIM yang dimiliki</label><div class="yn" id="simBox">${SIMS.map(x=>`<label><input type="checkbox" value="${x}"> SIM ${x}</label>`).join('')}</div><div class="hint">Opsional. Centang semua yang masih berlaku.</div></div></div>
   <div class="field"><label for="Simpan_Data">Penyimpanan data untuk lowongan lain</label><select id="Simpan_Data"><option value="">Belum memilih (dipilih saat melamar)</option><option value="Ya">Boleh disimpan, saya bersedia dihubungi untuk lowongan lain</option><option value="Tidak">Hanya untuk lowongan yang saya lamar</option></select><div class="hint">Sesuai bagian 3 surat persetujuan data pribadi. Bisa diubah kapan saja.</div></div>
   <div class="row"><h3 style="margin:0">Pengalaman kerja</h3><button type="button" class="ghost right" id="addExp">+ Tambah pengalaman</button></div>
   <p class="small muted">Boleh dikosongkan kalau belum punya pengalaman kerja.</p><div id="exps"></div>
   <div class="err" id="er"></div><div class="row" style="margin-top:8px"><button id="saveBtn">Simpan profil</button><a class="right small" href="#kesehatan">Lanjut ke screening kesehatan</a></div></form></div></section>`);
-  for(const k of['Nama_Lengkap','Tempat_Lahir','Tgl_Lahir','Jenis_Kelamin','No_WA','Pendidikan','Ekspektasi_Gaji','Alamat','Simpan_Data'])$('#'+k).value=u[k]??'';
+  for(const k of PROFILE_FIELDS)if(k!=='SIM')$('#'+k).value=u[k]??'';
+  if(!u.Kewarganegaraan)$('#Kewarganegaraan').value='WNI';
+  const sims=String(u.SIM||'').split(',').map(x=>x.trim());$$('#simBox input').forEach(c=>c.checked=sims.includes(c.value));
+  const syncAddr=()=>{const on=$('#samaKTP').checked;$('#Alamat').readOnly=on;if(on)$('#Alamat').value=$('#Alamat_KTP').value};
+  $('#samaKTP').checked=!!u.Alamat_KTP&&u.Alamat_KTP===u.Alamat;syncAddr();
+  $('#samaKTP').onchange=syncAddr;$('#Alamat_KTP').oninput=()=>{if($('#samaKTP').checked)$('#Alamat').value=$('#Alamat_KTP').value};
+  $('#Tahun_Lulus').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'')};
+  $('#No_Darurat').oninput=e=>{e.target.value=e.target.value.replace(/[^\d+]/g,'')};
   if(u.URL_Foto)api('me.file',{kind:'foto'}).then(f=>{if(f)$('#av').src=b64ToUrl(f.data,f.mime)}).catch(()=>{});
   $('#Ekspektasi_Gaji').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'')};
   $('#No_WA').oninput=e=>{e.target.value=e.target.value.replace(/[^\d+]/g,'')};
@@ -2942,11 +2970,15 @@ async function viewProfile(){
     const bad=list.findIndex(x=>!x.Nama_Perusahaan.trim()||!x.Jabatan.trim()||!/^\d{4}$/.test(String(x.Tahun_Mulai).trim()));
     if(bad>=0){$('#er').textContent=`Pengalaman ke-${bad+1}: isi nama perusahaan, jabatan, dan tahun mulai (4 angka).`;return}
     const wa=$('#No_WA').value;if(wa&&!/^(\+62|62|0)8\d{7,12}$/.test(wa)){$('#er').textContent='Nomor WhatsApp belum valid, contoh 081234567890.';return}
+    const nd=$('#No_Darurat').value;if(nd&&!/^(\+62|62|0)\d{8,13}$/.test(nd)){$('#er').textContent='Nomor kontak darurat belum valid, contoh 081234567890.';return}
+    const nrm=v=>v.replace(/^(\+62|62)/,'0');if(nd&&wa&&nrm(nd)===nrm(wa)){$('#er').textContent='Nomor kontak darurat harus beda dengan nomor WhatsApp kamu.';return}
+    const th=$('#Tahun_Lulus').value;if(th&&(!/^\d{4}$/.test(th)||+th<1950||+th>new Date().getFullYear()+1)){$('#er').textContent='Tahun lulus belum valid, isi 4 angka, contoh 2022.';return}
     $('#er').textContent='';b.disabled=true;b.textContent='Menyimpan…';
     try{
       if(!await up($('#foto'),'foto',2,['image/jpeg','image/png']))throw 0;
       if(!await up($('#cv'),'cv',5,['application/pdf']))throw 0;
-      const p={};for(const k of['Nama_Lengkap','Tempat_Lahir','Tgl_Lahir','Jenis_Kelamin','No_WA','Pendidikan','Ekspektasi_Gaji','Alamat','Simpan_Data'])p[k]=$('#'+k).value;
+      if($('#samaKTP').checked)$('#Alamat').value=$('#Alamat_KTP').value;
+      const p={};for(const k of PROFILE_FIELDS)p[k]=k==='SIM'?$$('#simBox input:checked').map(c=>c.value).join(', '):$('#'+k).value;
       await api('me.saveProfile',{profile:p,exps:list});await loadMe();
       const left=missing(S.me.user);toast(left.length?'Tersimpan. Masih kurang: '+left.join(', '):'Profil tersimpan dan sudah lengkap.',5000);viewProfile();
     }catch(x){if(x)handleErr(x);b.disabled=false;b.textContent='Simpan profil'}};
@@ -3069,8 +3101,13 @@ async function openCand(userId,focusJob){
   modal(`<div class="head"><div style="flex:1"><h2>${esc(u.Nama_Lengkap)}</h2><div class="meta"><span>NIK ${esc(u.NIK)}</span><span>${esc(u.Email)}</span><span>WA ${esc(u.No_WA||'-')}</span></div></div><button class="x" data-close aria-label="Tutup">✕</button></div>
   <div class="detail"><div>
    <div class="row" style="margin-bottom:12px"><img id="cfoto" class="avatar" alt="Foto kandidat"><div class="small muted">Daftar ${esc(fmtDate(u.Created_At))}</div></div>
-   <dl class="kv"><dt>Tempat/tgl lahir</dt><dd>${esc(u.Tempat_Lahir||'-')}, ${esc(fmtDate(u.Tgl_Lahir))}</dd><dt>Jenis kelamin</dt><dd>${esc(u.Jenis_Kelamin||'-')}</dd><dt>Alamat</dt><dd>${esc(u.Alamat||'-')}</dd>
-   <dt>Pendidikan</dt><dd>${esc(u.Pendidikan||'-')}</dd><dt>Ekspektasi gaji</dt><dd>${esc(rupiah(u.Ekspektasi_Gaji))}</dd><dt>Lowongan lain</dt><dd>${u.Simpan_Data==='Ya'?'Bersedia dihubungi':u.Simpan_Data==='Tidak'?'Hanya lowongan yang dilamar':'-'}</dd></dl>
+   <dl class="kv"><dt>Tempat/tgl lahir</dt><dd>${esc(u.Tempat_Lahir||'-')}, ${esc(fmtDate(u.Tgl_Lahir))}</dd><dt>Jenis kelamin</dt><dd>${esc(u.Jenis_Kelamin||'-')}</dd>
+   <dt>Agama</dt><dd>${esc(u.Agama||'-')}</dd><dt>Status pernikahan</dt><dd>${esc(u.Status_Nikah||'-')}</dd><dt>Kewarganegaraan</dt><dd>${esc(u.Kewarganegaraan||'-')}</dd>
+   <dt>Alamat KTP</dt><dd>${esc(u.Alamat_KTP||'-')}</dd><dt>Alamat domisili</dt><dd>${esc(u.Alamat||'-')}</dd><dt>Kota domisili</dt><dd>${esc(u.Kota_Domisili||'-')}</dd>
+   <dt>Pendidikan</dt><dd>${esc(u.Pendidikan||'-')}${u.Nama_Sekolah?' · '+esc(u.Nama_Sekolah):''}${u.Jurusan?' · '+esc(u.Jurusan):''}${u.Tahun_Lulus?' · lulus '+esc(u.Tahun_Lulus):''}${u.Nilai_Akhir?' · nilai '+esc(u.Nilai_Akhir):''}</dd>
+   <dt>Kontak darurat</dt><dd>${u.Nama_Darurat?esc(u.Nama_Darurat)+' ('+esc(u.Hubungan_Darurat||'-')+') · '+esc(u.No_Darurat||'-'):'-'}</dd>
+   <dt>SIM</dt><dd>${esc(u.SIM||'-')}</dd><dt>Bersedia di luar kota</dt><dd>${esc(u.Bersedia_Luar_Kota||'-')}</dd><dt>Bisa mulai kerja</dt><dd>${esc(u.Siap_Kerja||'-')}</dd>
+   <dt>Ekspektasi gaji</dt><dd>${esc(rupiah(u.Ekspektasi_Gaji))}</dd><dt>Lowongan lain</dt><dd>${u.Simpan_Data==='Ya'?'Bersedia dihubungi':u.Simpan_Data==='Tidak'?'Hanya lowongan yang dilamar':'-'}</dd></dl>
    <h3 style="margin-top:18px">Pengalaman kerja</h3>${exps.length?exps.map(e=>`<div class="exp"><b>${esc(e.Jabatan)}</b> · ${esc(e.Nama_Perusahaan)}<div class="tiny muted">${esc(e.Tahun_Mulai)} – ${esc(e.Tahun_Selesai||'sekarang')}</div><div class="small" style="white-space:pre-line">${esc(e.Uraian_Tugas)}</div></div>`).join(''):'<p class="muted small">Belum ada pengalaman kerja.</p>'}
    <h3 style="margin-top:18px">Screening kesehatan</h3>${h?`<dl class="kv"><dt>Sakit berat / rawat inap</dt><dd>${yn(h.Sakit_Berat,h.Detail_Sakit)}</dd><dt>Riwayat kecelakaan</dt><dd>${yn(h.Riwayat_Kecelakaan,h.Detail_Kecelakaan)}</dd><dt>Narkoba / alkohol</dt><dd>${yn(h.Narkoba_Alkohol)}</dd><dt>Obat rutin</dt><dd>${yn(h.Obat_Rutin,h.Detail_Obat)}</dd><dt>Kondisi khusus</dt><dd>${esc(h.Kondisi_Khusus||'-')}</dd></dl>`:'<p class="muted small">Belum diisi.</p>'}
   </div><div><h3>CV</h3><div id="cvbox"><p class="muted small">${u.URL_CV?'Memuat CV…':'CV belum diunggah.'}</p></div></div></div>
@@ -3106,7 +3143,7 @@ function adminJobs(){
     $('#jlist').innerHTML=deps.map(d=>{const list=A.jobs.filter(j=>(j.Departemen||'Tanpa departemen')===d&&(!q||j.Judul_Posisi.toLowerCase().includes(q)));if(q&&!list.length)return'';
       return`<section class="card" style="margin-bottom:16px;padding:14px"><div class="row"><h3 style="margin:0">${esc(d)}</h3><span class="muted small">${list.length} posisi</span><button class="ghost small right" data-add="${esc(d)}">+ Tambah posisi di ${esc(d)}</button></div>
       <div class="scroll"><table class="stack"><thead><tr><th>Posisi</th><th>Lokasi</th><th>Tutup</th><th>Status</th><th class="num">Pelamar</th><th></th></tr></thead><tbody>
-      ${list.map(j=>`<tr><td><b>${esc(j.Judul_Posisi)}</b><div class="tiny muted">${esc(j.Perusahaan)} · ${j.Tipe==='Umum'?'Lowongan umum':'Internal'}</div></td><td>${esc(lok(j))}</td>
+      ${list.map(j=>`<tr><td><b>${esc(j.Judul_Posisi)}</b><div class="tiny muted">${esc(j.Perusahaan)}</div></td><td>${esc(lok(j))}</td>
        <td style="white-space:nowrap">${esc(fmtDT(j.Batas_Waktu_Tutup))}</td><td>${stateChip(j)}</td><td class="num">${cnt(j.Job_ID)}</td>
        <td><div class="row" style="flex-wrap:nowrap"><button class="ghost small" data-edit="${esc(j.Job_ID)}">Edit</button><button class="ghost small" data-copy="${esc(j.Job_ID)}">Salin</button><button class="ghost small" data-del="${esc(j.Job_ID)}">Hapus</button></div></td></tr>`).join('')}</tbody></table></div></section>`}).join('')||'<div class="empty">Belum ada posisi.</div>'};
   draw();$('#jq').oninput=e=>{S.jq=e.target.value;draw()};
@@ -3121,20 +3158,19 @@ function jobForm(j,preset){
   const d=new Date(),n=j||{...{Judul_Posisi:'',Perusahaan:CONFIG.NAMA_PERUSAHAAN,Tipe:'Internal',Departemen:'',Lokasi:'',Deskripsi:'',Kualifikasi:'',Tgl_Buka:d.toISOString(),Batas_Waktu_Tutup:new Date(d.getTime()+30*864e5).toISOString()},...(preset||{})};
   modal(`<div class="head"><h2>${j?'Edit posisi':'Posisi baru'}</h2><button class="x" data-close aria-label="Tutup">✕</button></div>
   <form id="jf"><div class="grid2"><div class="field"><label class="req" for="Judul_Posisi">Judul posisi</label><input id="Judul_Posisi" required></div>
-   <div class="field"><label class="req" for="Tipe">Jenis lowongan</label><select id="Tipe"><option value="Internal">Perusahaan sendiri (internal)</option><option value="Umum">Lowongan umum / mitra</option></select></div>
    <div class="field"><label class="req" for="Perusahaan">Nama perusahaan</label><input id="Perusahaan" required></div>
    <div class="field"><label class="req" for="Departemen">Departemen</label><input id="Departemen" list="depList" required placeholder="Pilih atau ketik departemen baru"><datalist id="depList">${[...new Set(S.admin.jobs.map(x=>x.Departemen).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
-   <div class="field"><label for="Lokasi">Lokasi penempatan</label><input id="Lokasi" list="kotaList" placeholder="Kosongkan kalau penempatan diatur nanti"><div class="hint">Kosong = tampil "Penempatan diatur HR".</div></div><div></div>
+   <div class="field"><label for="Lokasi">Kota penempatan (opsional)</label><input id="Lokasi" list="kotaList" placeholder="Boleh dikosongkan"><div class="hint">Isi satu atau beberapa kota, pisahkan dengan koma. Kosongkan kalau penempatan fleksibel, nanti pelamar memilih kota sendiri.</div></div>
    <div class="field"><label class="req" for="Tgl_Buka">Tanggal &amp; jam buka</label><input id="Tgl_Buka" type="datetime-local" required></div>
    <div class="field"><label class="req" for="Batas_Waktu_Tutup">Batas waktu tutup</label><input id="Batas_Waktu_Tutup" type="datetime-local" required></div></div>
   <div class="field"><label class="req" for="Deskripsi">Deskripsi / tugas utama</label><textarea id="Deskripsi" required></textarea><div class="hint">Satu poin per baris.</div></div>
   <div class="field"><label class="req" for="Kualifikasi">Persyaratan / kualifikasi</label><textarea id="Kualifikasi" required></textarea><div class="hint">Satu poin per baris.</div></div>
   <div class="err" id="jer"></div><div class="row"><button>Simpan posisi</button><button type="button" class="ghost" data-close>Batal</button></div></form>`);
-  for(const k of['Judul_Posisi','Tipe','Perusahaan','Departemen','Lokasi','Deskripsi','Kualifikasi'])$('#'+k).value=n[k]||'';
+  for(const k of['Judul_Posisi','Perusahaan','Departemen','Lokasi','Deskripsi','Kualifikasi'])$('#'+k).value=n[k]||'';
   $('#Tgl_Buka').value=toLocalInput(n.Tgl_Buka);$('#Batas_Waktu_Tutup').value=toLocalInput(n.Batas_Waktu_Tutup);
-  $('#Tipe').onchange=e=>{if(e.target.value==='Internal'&&!$('#Perusahaan').value)$('#Perusahaan').value=CONFIG.NAMA_PERUSAHAAN};
   $('#jf').onsubmit=async e=>{e.preventDefault();const o={...(j||{})};
-    for(const k of['Judul_Posisi','Tipe','Perusahaan','Departemen','Lokasi','Deskripsi','Kualifikasi'])o[k]=$('#'+k).value.trim();
+    for(const k of['Judul_Posisi','Perusahaan','Departemen','Lokasi','Deskripsi','Kualifikasi'])o[k]=$('#'+k).value.trim();
+    o.Lokasi=o.Lokasi.split(',').map(x=>x.trim()).filter(Boolean).join(', ');
     const b=new Date($('#Tgl_Buka').value),c=new Date($('#Batas_Waktu_Tutup').value);
     if(isNaN(b)||isNaN(c)){$('#jer').textContent='Tanggal buka dan tutup wajib diisi.';return}
     if(c<=b){$('#jer').textContent='Batas waktu tutup harus setelah tanggal buka.';return}

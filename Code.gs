@@ -29,7 +29,7 @@ const PDP_HTML = `
 <p>(selanjutnya disebut <b>"Peraturan Yang Berlaku"</b>).</p>
 
 <h2>1. Tujuan Pemrosesan</h2>
-<p>Data pribadi saya diproses untuk keperluan proses rekrutmen dan seleksi atas lowongan yang saya lamar, baik lowongan umum maupun lowongan internal, yaitu meliputi seleksi administrasi, psikotes, wawancara, pemeriksaan kesehatan, penawaran kerja (<i>offering</i>), serta komunikasi terkait status lamaran saya (<b>"Tujuan"</b>). Data saya hanya diproses sebatas yang diperlukan untuk Tujuan tersebut.</p>
+<p>Data pribadi saya diproses untuk keperluan proses rekrutmen dan seleksi atas lowongan yang saya lamar, yaitu meliputi seleksi administrasi, psikotes, wawancara, pemeriksaan kesehatan, penawaran kerja (<i>offering</i>), serta komunikasi terkait status lamaran saya (<b>"Tujuan"</b>). Data saya hanya diproses sebatas yang diperlukan untuk Tujuan tersebut.</p>
 <p>Untuk menjalankan Tujuan, data saya dapat dibagikan secara terbatas kepada pihak ketiga yang mendukung proses rekrutmen, misalnya penyedia layanan psikotes, klinik atau laboratorium pemeriksaan kesehatan, serta penyedia layanan penyimpanan data berbasis <i>cloud</i>. Pihak ketiga tersebut hanya boleh menggunakan data saya untuk Tujuan di atas dan wajib menjaga kerahasiaannya.</p>
 
 <h2>2. Jenis Data Pribadi yang Diproses</h2>
@@ -95,7 +95,9 @@ const PDP_HTML = `
 
 // ====== STRUKTUR SHEET ======
 const SCHEMA = {
-  Users: ['User_ID','NIK','Nama_Lengkap','Email','Password_Hash','No_WA','Tempat_Lahir','Tgl_Lahir','Jenis_Kelamin','Alamat','Pendidikan','Ekspektasi_Gaji','URL_Foto','URL_CV','Folder_ID','Created_At','Simpan_Data'],
+  Users: ['User_ID','NIK','Nama_Lengkap','Email','Password_Hash','No_WA','Tempat_Lahir','Tgl_Lahir','Jenis_Kelamin','Alamat','Pendidikan','Ekspektasi_Gaji','URL_Foto','URL_CV','Folder_ID','Created_At','Simpan_Data',
+          'Agama','Status_Nikah','Kewarganegaraan','Alamat_KTP','Kota_Domisili','Nama_Sekolah','Jurusan','Tahun_Lulus','Nilai_Akhir',
+          'Nama_Darurat','Hubungan_Darurat','No_Darurat','SIM','Bersedia_Luar_Kota','Siap_Kerja'],
   Work_Experience: ['Exp_ID','User_ID','Nama_Perusahaan','Jabatan','Tahun_Mulai','Tahun_Selesai','Uraian_Tugas'],
   Health_Screening: ['User_ID','Sakit_Berat','Detail_Sakit','Riwayat_Kecelakaan','Detail_Kecelakaan','Narkoba_Alkohol','Obat_Rutin','Detail_Obat','Kondisi_Khusus','Updated_At'],
   Jobs: ['Job_ID','Judul_Posisi','Perusahaan','Tipe','Departemen','Lokasi','Deskripsi','Kualifikasi','Tgl_Buka','Batas_Waktu_Tutup','Status_Job'],
@@ -103,6 +105,11 @@ const SCHEMA = {
   Admins: ['Email','Nama','Password_Hash']
 };
 const ALASAN = ['Dekat dengan domisili','Dekat dengan keluarga / tempat tinggal orang tua','Pernah tinggal atau kuliah di kota ini','Siap ditempatkan di mana saja','Lainnya'];
+// Kolom profil yang boleh diisi pelamar, dan yang wajib sebelum melamar
+const PROFILE_FIELDS = ['Nama_Lengkap','Tempat_Lahir','Tgl_Lahir','Jenis_Kelamin','Agama','Status_Nikah','Kewarganegaraan','No_WA','Alamat_KTP','Alamat','Kota_Domisili',
+  'Pendidikan','Nama_Sekolah','Jurusan','Tahun_Lulus','Nilai_Akhir','Nama_Darurat','Hubungan_Darurat','No_Darurat','SIM','Bersedia_Luar_Kota','Siap_Kerja','Ekspektasi_Gaji','Simpan_Data'];
+const PROFILE_REQ = ['Tempat_Lahir','Tgl_Lahir','Jenis_Kelamin','Agama','Status_Nikah','Kewarganegaraan','No_WA','Alamat_KTP','Alamat','Kota_Domisili',
+  'Pendidikan','Nama_Sekolah','Tahun_Lulus','Nama_Darurat','Hubungan_Darurat','No_Darurat','Bersedia_Luar_Kota','Siap_Kerja','Ekspektasi_Gaji','URL_Foto','URL_CV'];
 const STAGES = ['Applied','Screening','Psikotes','Interview HR','Interview User','MCU','Hired','Rejected'];
 const HQ = [['Sakit_Berat','Detail_Sakit'],['Riwayat_Kecelakaan','Detail_Kecelakaan'],['Narkoba_Alkohol',null],['Obat_Rutin','Detail_Obat']];
 
@@ -112,9 +119,11 @@ function setup() {
   Object.keys(SCHEMA).forEach(name => {
     let sh = ss.getSheetByName(name);
     if (!sh) sh = ss.insertSheet(name);
-    sh.getRange(1, 1, 1, SCHEMA[name].length).setValues([SCHEMA[name]]).setFontWeight('bold');
+    const n = SCHEMA[name].length;
+    if (sh.getMaxColumns() < n) sh.insertColumnsAfter(sh.getMaxColumns(), n - sh.getMaxColumns());
+    sh.getRange(1, 1, 1, n).setValues([SCHEMA[name]]).setFontWeight('bold');
     sh.setFrozenRows(1);
-    sh.getRange('A:Z').setNumberFormat('@'); // simpan sebagai teks biar NIK & tanggal tidak berubah format
+    sh.getRange(1, 1, sh.getMaxRows(), n).setNumberFormat('@'); // simpan sebagai teks biar NIK & tanggal tidak berubah format
   });
   const def = ss.getSheetByName('Sheet1'); if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);
   rootFolder_(); subFolder_('Kandidat'); subFolder_('PDP');
@@ -248,7 +257,7 @@ const API = {
 
   'me.saveProfile': (tok, d) => withLock_(() => {
     const u = needUser_(tok), p = d.profile || {}, patch = {};
-    ['Nama_Lengkap','Tempat_Lahir','Tgl_Lahir','Jenis_Kelamin','Alamat','No_WA','Pendidikan','Ekspektasi_Gaji','Simpan_Data'].forEach(k => { if (k in p) patch[k] = String(p[k]).trim(); });
+    PROFILE_FIELDS.forEach(k => { if (k in p) patch[k] = String(p[k]).trim().slice(0, 500); });
     if ('Simpan_Data' in patch && ['', 'Ya', 'Tidak'].indexOf(patch.Simpan_Data) < 0) fail_('Pilihan penyimpanan data tidak valid.');
     if (patch.Nama_Lengkap === '') delete patch.Nama_Lengkap;
     update_('Users', 'User_ID', u.User_ID, patch);
@@ -301,7 +310,7 @@ const API = {
       if (['Ya', 'Tidak'].indexOf(d.simpan) < 0) fail_('Pilih dulu opsi penyimpanan data di surat PDP.');
       const pf = d.pref || {}, k1 = String(pf.Pref_Kota_1 || '').trim(), ket = String(pf.Ket_Alasan || '').trim();
       if (!k1 || ALASAN.indexOf(pf.Alasan_Pref) < 0 || (pf.Alasan_Pref === 'Lainnya' && !ket)) fail_('Lengkapi preferensi kota penempatan dan alasannya.');
-      const need = ['Tempat_Lahir','Tgl_Lahir','Jenis_Kelamin','Alamat','No_WA','Pendidikan','Ekspektasi_Gaji','URL_Foto','URL_CV'].filter(k => !String(u[k] || '').trim());
+      const need = PROFILE_REQ.filter(k => !String(u[k] || '').trim());
       if (need.length) fail_('Profil belum lengkap.');
       if (!rows_('Health_Screening').some(h => h.User_ID === u.User_ID)) fail_('Screening kesehatan belum diisi.');
       if (rows_('Applications').some(a => a.User_ID === u.User_ID && a.Job_ID === j.Job_ID)) fail_('Kamu sudah melamar posisi ini.');
@@ -409,12 +418,33 @@ const API = {
 };
 
 // ====== HELPER: SHEET ======
-function sheet_(name) { const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name); if (!sh) fail_('Sheet ' + name + ' belum ada. Jalankan setup().'); return sh; }
+function sheet_(name) {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+  if (!sh) fail_('Sheet ' + name + ' belum ada. Jalankan setup().');
+  ensureCols_(sh, name);
+  return sh;
+}
+// Tambah otomatis kolom baru dari SCHEMA (di ujung kanan) kalau sheet lama belum punya, tanpa menggeser data lama.
+const CHECKED_ = {};
+function ensureCols_(sh, name) {
+  if (CHECKED_[name] || !SCHEMA[name]) return;
+  CHECKED_[name] = true;
+  const last = Math.max(sh.getLastColumn(), 1), H = sh.getRange(1, 1, 1, last).getValues()[0].map(String);
+  const miss = SCHEMA[name].filter(k => H.indexOf(k) < 0);
+  if (!miss.length) return;
+  const start = H.filter(h => h !== '').length ? last + 1 : 1;
+  if (sh.getMaxColumns() < start + miss.length - 1) sh.insertColumnsAfter(sh.getMaxColumns(), start + miss.length - 1 - sh.getMaxColumns());
+  sh.getRange(1, start, 1, miss.length).setValues([miss]).setFontWeight('bold');
+  sh.getRange(1, start, sh.getMaxRows(), miss.length).setNumberFormat('@');
+}
 function rows_(name) {
   const v = sheet_(name).getDataRange().getValues(), H = v[0];
   return v.slice(1).filter(r => r.join('') !== '').map(r => { const o = {}; H.forEach((h, i) => o[h] = r[i] instanceof Date ? r[i].toISOString() : String(r[i])); return o; });
 }
-function append_(name, obj) { sheet_(name).appendRow(SCHEMA[name].map(k => obj[k] == null ? '' : String(obj[k]))); }
+function append_(name, obj) {
+  const sh = sheet_(name), H = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+  sh.appendRow(H.map(k => obj[k] == null ? '' : String(obj[k]))); // ikuti urutan header di sheet
+}
 function update_(name, keyCol, keyVal, patch) {
   const sh = sheet_(name), v = sh.getDataRange().getValues(), H = v[0], ki = H.indexOf(keyCol);
   for (let i = 1; i < v.length; i++) if (String(v[i][ki]) === String(keyVal)) {

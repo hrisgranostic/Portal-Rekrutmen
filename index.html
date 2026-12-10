@@ -1,0 +1,3163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal Rekrutmen</title>
+<meta name="claude:search" content="Portal Rekrutmen adalah website lowongan kerja dan sistem e-recruitment. Pelamar membuat akun, melengkapi profil, CV dan screening kesehatan, menyetujui surat PDP bertanda tangan QR, lalu melamar dan memantau status. Admin HR mengelola lowongan, meninjau kandidat dan mengubah tahapan seleksi. Tampilan putih bersih dengan pita hijau, mirip career portal atau job board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tenang, jelas, ramah buat pelamar; rapi dan padat buat HR.
+   IDEA: papan lowongan + map lamaran; tiap lamaran berjalan di rel tahapan seleksi.
+   PICTURE: daftar lowongan itu sendiri di layar pertama; rel tahapan di dashboard pelamar.
+   COLOUR and TYPE: putih, tinta #0b0b10, hijau sinyal #00a862 sebagai pita penuh, mist #eafaf2; Space Grotesk 500 + Inter.
+   LAYOUT: pita hijau judul + pencarian, kartu lowongan di bawahnya; admin pakai sidebar tab + tabel. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f2ec);--muted:light-dark(#5b6168,#9fb2a8);
+--line:light-dark(#e3e7ea,#1e3329);--card:light-dark(#ffffff,#0c1c15);--mist:light-dark(#eafaf2,#0f2a1e);
+--green:#00a862;--green-d:light-dark(#00804b,#3fd394);--on-green:#ffffff;--red:light-dark(#c62f37,#ff7b80);--red-bg:light-dark(#fdecec,#3a1416);
+--amber:light-dark(#9a5b00,#f0b54a);--amber-bg:light-dark(#fff4e0,#33260c);--shadow:0 1px 2px rgba(0,0,0,.06),0 6px 20px rgba(0,0,0,.06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:500;line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3vw,30px)}h3{font-size:19px}
+a{color:var(--green-d)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.muted{color:var(--muted)}.small{font-size:14px}.tiny{font-size:13px}
+.hide{display:none!important}
+/* header */
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);max-width:none}
+.brand{display:flex;align-items:center;gap:10px;font:600 19px "Space Grotesk",Inter,sans-serif;color:var(--ink);text-decoration:none;flex:none}
+.brand svg{width:30px;height:30px}
+nav.menu{display:flex;gap:4px;overflow-x:auto;flex:1;justify-content:flex-end}
+nav.menu a{flex:none;padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:15px;white-space:nowrap}
+nav.menu a.on{background:var(--mist);color:var(--green-d);font-weight:600}
+.demo-bar{background:var(--amber-bg);color:var(--amber);font-size:13px;text-align:center;padding:6px 12px}
+/* hero */
+.hero{background:var(--green);color:var(--on-green)}
+.hero h1{color:#fff;max-width:20ch}
+.hero p{max-width:60ch;margin:0 0 20px;color:#e7fff3}
+.search{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;max-width:1100px}
+.search input,.search select{background:#fff;color:#0b0b10;border:0}
+/* forms */
+label{display:block;font-weight:500;font-size:15px;margin:0 0 6px}
+.req::after{content:" *";color:var(--red)}
+input,select,textarea{width:100%;font:16px/1.4 Inter,system-ui,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+textarea{min-height:96px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 55%,transparent);outline-offset:2px}
+.field{margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.err{font-size:13px;color:var(--red);margin-top:4px}
+button,.btn{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid transparent;cursor:pointer;background:var(--green);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover{filter:brightness(1.05)}
+button[disabled]{background:var(--line);color:var(--muted);cursor:not-allowed;filter:none}
+.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.danger{background:var(--red)}
+.linkbtn{background:none;border:0;color:var(--green-d);padding:0;min-height:0;font-weight:500;text-decoration:underline}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.right{margin-left:auto}
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+.narrow{max-width:520px;margin:0 auto}
+.mid{max-width:860px;margin:0 auto}
+.jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.job{display:flex;flex-direction:column;gap:10px}
+.job h3{margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--mist);color:var(--green-d);white-space:nowrap}
+.chip.closed{background:var(--line);color:var(--muted)}
+.chip.soon{background:var(--amber-bg);color:var(--amber)}
+.chip.red{background:var(--red-bg);color:var(--red)}
+.chip.gray{background:var(--line);color:var(--ink)}
+.job .foot{margin-top:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.empty{text-align:center;padding:40px 16px;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+/* tracker */
+.rail{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0;margin:14px 0 4px}
+.step{position:relative;text-align:center;font-size:13px;color:var(--muted);padding-top:30px}
+.step::before{content:"";position:absolute;top:10px;left:0;right:0;height:4px;background:var(--line)}
+.step:first-child::before{left:50%}.step:last-child::before{right:50%}
+.step i{position:absolute;top:2px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:var(--card);border:3px solid var(--line)}
+.step.done{color:var(--ink)}.step.done::before{background:var(--green)}.step.done i{background:var(--green);border-color:var(--green)}
+.step.now{color:var(--green-d);font-weight:600}.step.now i{border-color:var(--green);background:var(--card);box-shadow:0 0 0 5px color-mix(in srgb,var(--green) 25%,transparent)}
+.step.fail{color:var(--red);font-weight:600}.step.fail i{background:var(--red);border-color:var(--red)}
+@media(max-width:640px){.rail{grid-template-columns:1fr}.step{text-align:left;padding:0 0 14px 34px}.step::before{top:0;bottom:0;left:9px;right:auto;width:4px;height:auto}.step:first-child::before{left:9px;top:10px}.step:last-child::before{display:none}.step i{top:0;left:10px}}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+tr.flag td:first-child{box-shadow:inset 4px 0 0 var(--red)}
+td.num,th.num{text-align:right}
+/* admin */
+.admin{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px}
+.side{display:flex;flex-direction:column;gap:4px}
+.side a{padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--ink)}
+.side a.on{background:var(--mist);color:var(--green-d);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpi b{display:block;font:500 clamp(28px,4vw,40px)/1.1 "Space Grotesk",Inter,sans-serif}
+.kpi span{font-size:14px;color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,15.5em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:14px;background:var(--mist);border-radius:7px;overflow:hidden}
+.bar .t>div{height:100%;background:var(--green);border-radius:7px}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.bulk{position:sticky;bottom:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:12px;box-shadow:var(--shadow)}
+@media(max-width:900px){.admin{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto}.side a{flex:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(5,15,10,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow-y:auto}
+.modal .box{background:var(--bg);color:var(--ink);border-radius:16px;max-width:860px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal .box.wide{max-width:1100px}
+.modal .head{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.modal .head h2{flex:1;margin:0}
+.x{background:transparent;color:var(--ink);border:1px solid var(--line);min-width:44px;padding:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;max-width:min(560px,92vw);font-size:15px;box-shadow:var(--shadow)}
+/* letter */
+.letter{background:#fff;color:#222;border:1px solid #ddd;border-radius:6px;padding:clamp(18px,4vw,40px);font:15px/1.55 Arial,"Liberation Sans",Helvetica,sans-serif;max-height:52vh;overflow-y:auto}
+.letter h1{font:700 20px Arial,sans-serif;text-align:center;margin:0 0 4px;color:#222}.letter .sub{text-align:center;font-size:14px;color:#555}.letter hr{border:0;border-top:1.5px solid #333;margin:10px 0 16px}
+.letter h2{font:700 16px Arial,sans-serif;margin:16px 0 6px;color:#222}.letter p,.letter li{text-align:justify}.letter ol.alpha{list-style-type:lower-alpha}
+.letter table{font-size:14px}.letter table.data{width:100%;border-collapse:collapse}.letter table.data th,.letter table.data td{border:1px solid #999;padding:6px 8px;color:#222;text-align:left}.letter table.data th{background:#eef2f6}.letter table.data ul{margin:0;padding-left:18px}
+.letter .note{font-size:13px;color:#444}.letter .box{border:1px solid #bbb;background:#fafafa;padding:8px 12px;margin:6px 0 10px}.letter .opt{margin:4px 0}.letter .opt.on{font-weight:600}
+.letter .sgn{margin-top:18px;border-top:1.5px solid #333;padding-top:12px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}.letter .sgn table{width:auto;flex:1 1 300px}.letter .sgn td{padding:2px 8px 2px 0;border:0}
+.qrph{width:140px;height:140px;border:1px dashed #999;margin-left:auto;font-size:12px;color:#888;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px}
+.sgn img{width:140px;height:140px;image-rendering:pixelated;border:1px solid #ddd;margin-left:auto}
+.agree{display:flex;gap:10px;align-items:flex-start;padding:14px;border-radius:10px;background:var(--mist);margin:14px 0}
+.agree input{width:22px;min-height:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--green)}
+.agree label{font-weight:400;margin:0}
+/* profile */
+.exp{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--mist);border:1px solid var(--line)}
+.yn{display:flex;gap:8px;flex-wrap:wrap}
+.yn label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:400;min-height:44px;cursor:pointer}
+.yn input{width:18px;min-height:18px;height:18px;accent-color:var(--green)}
+.q{padding:16px 0;border-bottom:1px solid var(--line)}
+.ya{background:var(--red-bg);color:var(--red);border-radius:8px;padding:2px 8px;font-weight:600}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px}
+.cvframe{width:100%;height:520px;border:1px solid var(--line);border-radius:10px;background:var(--mist)}
+dl.kv{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:6px 12px;margin:0;font-size:15px}
+dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media(max-width:700px){.grid2,.search,.detail{grid-template-columns:1fr}.bar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 2.5em}}
+@media(max-width:600px){header.top .wrap{flex-wrap:wrap;gap:4px}nav.menu{flex-basis:100%;justify-content:flex-start}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.card.job{transition:transform .15s,box-shadow .15s}.card.job:hover{transform:translateY(-2px)}}
+@media print{body *{visibility:hidden}.print-area,.print-area *{visibility:visible}.print-area{position:absolute;left:0;top:0;max-height:none;overflow:visible;border:0}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="demoBar" class="demo-bar hide">Mode demo: data cuma tersimpan di browser ini. Isi API_URL di bagian KONFIGURASI untuk pakai Google Sheets.</div>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#lowongan"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="8" width="28" height="20" rx="5" fill="#00a862"/><path d="M11 8V6a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v2" fill="none" stroke="#00a862" stroke-width="2.5"/><path d="M9 18l5 4 9-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="brandName">Portal Rekrutmen</span></a>
+  <nav class="menu" id="menu"></nav>
+</div></header>
+<main id="app"><div class="band wrap muted">Memuat…</div></main>
+<footer class="band"><div class="wrap row"><span>© <span id="yr"></span> <span id="footName">Portal Rekrutmen</span></span><span class="right">Data pribadi kamu diproses sesuai persetujuan yang kamu berikan.</span></div></footer>
+<div id="modal"></div>
+<datalist id="kotaList"></datalist>
+<div id="toast" class="toast hide" role="status" aria-live="polite"></div>
+
+<script>//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+</script>
+<script>
+/* ============ KONFIGURASI ============
+   API_URL kosong = mode demo (data di browser).
+   Isi dengan URL Web App Google Apps Script (berakhiran /exec) untuk mode online. */
+const CONFIG={
+  API_URL:'',
+  NAMA_PORTAL:'Portal Rekrutmen',
+  NAMA_PERUSAHAAN:'PT PMU',
+  /* Teks surat PDP final (sumber: Template PDP Portal Rekrutmen). {{PILIHAN_SIMPAN}} diganti otomatis dengan pilihan pelamar. */
+  PDP_HTML:`
+<p>Dengan ini, saya memberikan persetujuan secara sadar, sukarela, dan eksplisit kepada pengelola <b>Portal Rekrutmen</b> (<b>"Pengelola"</b>) beserta perusahaan yang membuka lowongan yang saya lamar melalui Portal Rekrutmen (<b>"Perusahaan Pemberi Kerja"</b>), yang bersama-sama disebut <b>"Kami"</b>, untuk memproses data pribadi saya sebagai pelamar (calon karyawan) sesuai dengan:</p>
+<ol class="alpha">
+  <li>Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi;</li>
+  <li>peraturan pelaksana dan peraturan perundang-undangan lain yang relevan; dan</li>
+  <li>kebijakan privasi Portal Rekrutmen yang berlaku, termasuk perubahannya yang akan diberitahukan kepada saya,</li>
+</ol>
+<p>(selanjutnya disebut <b>"Peraturan Yang Berlaku"</b>).</p>
+
+<h2>1. Tujuan Pemrosesan</h2>
+<p>Data pribadi saya diproses untuk keperluan proses rekrutmen dan seleksi atas lowongan yang saya lamar, baik lowongan umum maupun lowongan internal, yaitu meliputi seleksi administrasi, psikotes, wawancara, pemeriksaan kesehatan, penawaran kerja (<i>offering</i>), serta komunikasi terkait status lamaran saya (<b>"Tujuan"</b>). Data saya hanya diproses sebatas yang diperlukan untuk Tujuan tersebut.</p>
+<p>Untuk menjalankan Tujuan, data saya dapat dibagikan secara terbatas kepada pihak ketiga yang mendukung proses rekrutmen, misalnya penyedia layanan psikotes, klinik atau laboratorium pemeriksaan kesehatan, serta penyedia layanan penyimpanan data berbasis <i>cloud</i>. Pihak ketiga tersebut hanya boleh menggunakan data saya untuk Tujuan di atas dan wajib menjaga kerahasiaannya.</p>
+
+<h2>2. Jenis Data Pribadi yang Diproses</h2>
+<p>Data pribadi yang diproses disesuaikan dengan tahapan seleksi yang sedang saya jalani:</p>
+<table class="data">
+  <tr><th style="width:50%">Tahap Pendaftaran &amp; Seleksi</th><th>Tahap Lanjutan (hanya jika saya sampai tahap ini)</th></tr>
+  <tr>
+    <td><ul>
+      <li>Nama lengkap, NIK, tempat &amp; tanggal lahir, jenis kelamin</li>
+      <li>Alamat domisili, nomor telepon/WhatsApp, alamat email</li>
+      <li>Pendidikan terakhir, riwayat pengalaman kerja, ekspektasi gaji</li>
+      <li><i>Curriculum Vitae</i> (CV) dan formulir data diri pelamar</li>
+      <li>Foto profil, serta foto/rekaman video wajah selama proses seleksi (misalnya wawancara daring)</li>
+      <li>Jawaban kuesioner screening kesehatan awal</li>
+    </ul></td>
+    <td><ul>
+      <li>Hasil pemeriksaan kesehatan (<i>Medical Check-Up</i>)</li>
+      <li>Slip gaji terakhir</li>
+      <li>Salinan NPWP dan informasi perpajakan (termasuk bukti potong)</li>
+      <li>Dokumen lain yang diperlukan untuk penawaran kerja, yang akan diinformasikan terlebih dahulu</li>
+    </ul></td>
+  </tr>
+</table>
+<p class="note">Data kesehatan dan data keuangan termasuk <b>data pribadi yang bersifat spesifik</b>. Data tersebut hanya diminta jika relevan dengan tahapan seleksi, diakses oleh pihak yang berwenang saja, dan diproses dengan pelindungan tambahan.</p>
+
+<h2>3. Masa Berlaku &amp; Penyimpanan Data</h2>
+<p>Persetujuan ini berlaku sejak saya menyerahkan data pribadi melalui Portal Rekrutmen sampai dengan <b>2 (dua) tahun</b> sejak tanggal persetujuan, atau sampai saya menarik persetujuan ini, mana yang lebih dahulu. Setelah masa tersebut berakhir, data saya akan dihapus atau dianonimkan, kecuali jika masih wajib disimpan berdasarkan Peraturan Yang Berlaku.</p>
+<p>Saya dapat memilih (dan mengubah pilihan ini kapan saja melalui akun saya):</p>
+{{PILIHAN_SIMPAN}}
+
+<h2>4. Pernyataan Saya</h2>
+<p>Bersama ini saya menyatakan bahwa:</p>
+<ol>
+  <li>saya telah berusia 18 (delapan belas) tahun atau lebih; atau jika belum, persetujuan ini telah diberikan bersama orang tua/wali saya sesuai Peraturan Yang Berlaku;</li>
+  <li>saya memberikan persetujuan ini dalam keadaan sadar dan tanpa paksaan dari pihak mana pun;</li>
+  <li>data pribadi yang saya berikan adalah benar dan terkini, dan saya akan memperbaruinya melalui akun saya apabila terdapat perubahan;</li>
+  <li>apabila saya mencantumkan data pribadi orang lain (misalnya kontak referensi atau kontak darurat), saya telah memberi tahu dan memperoleh izin dari orang tersebut.</li>
+</ol>
+
+<h2>5. Hak Saya sebagai Subjek Data Pribadi</h2>
+<p>Saya memahami bahwa saya memiliki hak-hak berikut:</p>
+<ol>
+  <li><b>Hak Informasi</b>: mendapatkan informasi yang jelas tentang identitas pihak yang memproses, tujuan, dan cara data pribadi saya diproses.</li>
+  <li><b>Hak Akses</b>: mengakses dan mendapatkan salinan data pribadi saya.</li>
+  <li><b>Hak Perbaikan</b>: melengkapi, memperbarui, dan/atau memperbaiki data pribadi saya, baik secara mandiri melalui akun maupun melalui permintaan.</li>
+  <li><b>Hak Menarik Persetujuan</b>: menarik persetujuan ini kapan saja. Penarikan tidak memengaruhi pemrosesan yang sudah dilakukan sebelumnya. Saya memahami bahwa setelah persetujuan ditarik, lamaran saya tidak dapat diproses lebih lanjut.</li>
+  <li><b>Hak Penghapusan</b>: meminta agar pemrosesan data pribadi saya diakhiri dan data saya dihapus atau dimusnahkan, sesuai Peraturan Yang Berlaku.</li>
+  <li><b>Hak Pembatasan</b>: meminta agar pemrosesan data pribadi saya ditunda atau dibatasi secara proporsional sesuai tujuan pemrosesan.</li>
+  <li><b>Hak Keberatan atas Keputusan Otomatis</b>: menyampaikan keberatan apabila terdapat keputusan seleksi yang hanya didasarkan pada pemrosesan otomatis, termasuk pemrofilan, yang berdampak signifikan bagi saya.</li>
+  <li><b>Hak Portabilitas</b>: mendapatkan dan/atau menggunakan data pribadi saya dalam format yang umum digunakan atau dapat dibaca oleh sistem elektronik.</li>
+  <li><b>Hak atas Ganti Rugi</b>: menyampaikan pengaduan dan memperoleh ganti rugi apabila terjadi pelanggaran pemrosesan data pribadi saya, melalui mekanisme yang tersedia sesuai Peraturan Yang Berlaku.</li>
+  <li>Hak-hak lain sepanjang diatur dalam Peraturan Yang Berlaku.</li>
+</ol>
+
+<h2>6. Cara Menggunakan Hak</h2>
+<div class="keep">
+<p>Saya dapat menggunakan hak-hak di atas melalui menu akun saya di Portal Rekrutmen (jika tersedia) atau dengan mengirimkan permintaan kepada tim <b>HRGA &amp; IT</b> melalui email <b>hrga.granostic@gmail.com</b>. Kami akan menindaklanjuti permintaan saya dalam jangka waktu sesuai Peraturan Yang Berlaku.</p>
+<p>Untuk melindungi data saya, Kami dapat melakukan verifikasi identitas sebelum memproses permintaan. Apabila suatu permintaan tidak dapat dipenuhi seluruhnya atau sebagian karena alasan yang diatur dalam Peraturan Yang Berlaku, Kami akan memberitahukan alasannya kepada saya.</p>
+</div>
+
+<h2>7. Keamanan Data</h2>
+<p>Kami menjaga data pribadi saya dengan langkah pengamanan yang wajar, termasuk membatasi akses dokumen hanya kepada sistem dan tim rekrutmen yang berwenang. Apabila terjadi kegagalan pelindungan data pribadi, Kami akan memberitahukannya kepada saya sesuai ketentuan dalam Peraturan Yang Berlaku.</p>`
+};
+</script>
+<script>
+{
+/* ============ POSISI PT PMU (data awal) ============ */
+const POSISI_PMU=[["Top Management", "Direktur Utama", "Menetapkan visi, strategi, dan target perusahaan bersama pemegang saham\nMemimpin seluruh direksi dan memastikan kinerja tiap divisi sesuai rencana\nMewakili perusahaan dalam hubungan dengan mitra, regulator, dan pemangku kepentingan", "Minimal S2 Manajemen, Kedokteran, Kesehatan Masyarakat, atau bidang terkait\nPengalaman minimal 10 tahun, 5 tahun di antaranya di level direksi/eksekutif\nDiutamakan berpengalaman di industri layanan kesehatan (klinik/laboratorium)\nKepemimpinan strategis, pengambilan keputusan, dan negosiasi yang kuat\nMemahami regulasi fasilitas pelayanan kesehatan di Indonesia"], ["Top Management", "Direktur", "Menjalankan strategi perusahaan pada bidang yang menjadi tanggung jawabnya\nMengawasi kinerja manajer dan memastikan target operasional tercapai\nMenyusun anggaran, laporan kinerja, dan rekomendasi untuk Direktur Utama", "Minimal S1, diutamakan S2 Manajemen / Kesehatan / bidang terkait\nPengalaman minimal 8 tahun, 3 tahun di antaranya sebagai senior manager atau direktur\nDiutamakan berpengalaman di layanan kesehatan atau laboratorium klinik\nKemampuan perencanaan, keuangan, dan manajemen tim yang baik"], ["HRGA & IT", "HRGA & IT Manager", "Memimpin fungsi HR, General Affairs, dan IT perusahaan\nMenyusun kebijakan SDM, rekrutmen, penggajian, dan pengembangan karyawan\nMemastikan sarana prasarana, logistik, dan sistem IT berjalan baik", "Minimal S1 Psikologi, Manajemen SDM, Hukum, atau bidang terkait\nPengalaman minimal 5 tahun di HR/GA, 2 tahun di antaranya sebagai manajer\nMemahami UU Ketenagakerjaan, BPJS, dan perpajakan karyawan (PPh 21)\nMemahami dasar pengelolaan sistem IT menjadi nilai tambah\nKepemimpinan dan komunikasi yang baik"], ["HRGA & IT", "GA Supervisor", "Mengawasi kebersihan, keamanan, dan perawatan gedung serta fasilitas\nMengatur pengadaan barang, inventaris aset, dan kendaraan operasional\nMengoordinasikan tim driver, kurir, logistik, dan teknisi", "Minimal D3/S1 semua jurusan, diutamakan Manajemen atau Teknik\nPengalaman minimal 3 tahun di General Affairs, 1 tahun sebagai supervisor\nMemahami pengelolaan aset, vendor, dan pengadaan\nTeliti, tegas, dan mampu mengoordinasikan tim"], ["HRGA & IT", "HR Staff", "Menjalankan proses rekrutmen, administrasi karyawan, dan absensi\nMenyiapkan data penggajian, BPJS, dan dokumen kepegawaian\nMembantu kegiatan pelatihan dan pengembangan karyawan", "Minimal D3/S1 Psikologi, Manajemen SDM, atau bidang terkait\nFresh graduate dipersilakan, pengalaman 1 tahun di HR menjadi nilai tambah\nMenguasai Microsoft Office / Google Workspace, terutama spreadsheet\nTeliti, rapi, dan menjaga kerahasiaan data"], ["HRGA & IT", "Logistic Staff", "Menerima, menyimpan, dan mendistribusikan barang, reagen, dan bahan habis pakai\nMencatat stok masuk/keluar dan melakukan stock opname berkala\nMemastikan penyimpanan sesuai standar (suhu, kedaluwarsa, FIFO/FEFO)", "Minimal SMA/SMK, diutamakan D3 Manajemen Logistik / Farmasi\nPengalaman 1 tahun di gudang/logistik, diutamakan bidang kesehatan\nMenguasai pencatatan stok dan spreadsheet\nTeliti, jujur, dan sanggup bekerja fisik"], ["HRGA & IT", "Engineering Staff", "Merawat dan memperbaiki instalasi listrik, AC, plumbing, dan fasilitas gedung\nMembantu pemeliharaan preventif alat penunjang laboratorium dan klinik\nMencatat jadwal dan laporan perawatan", "Minimal SMK/D3 Teknik Elektro, Teknik Mesin, atau sejenis\nPengalaman minimal 1 tahun sebagai teknisi gedung/maintenance\nDiutamakan memiliki sertifikat K3 listrik atau teknisi AC\nSiap dihubungi untuk perbaikan darurat"], ["HRGA & IT", "Staff Sterilisasi", "Melakukan dekontaminasi, pengemasan, dan sterilisasi alat medis\nMengoperasikan dan memantau autoclave sesuai SOP\nMencatat proses sterilisasi dan menjaga ketertelusuran alat", "Minimal SMA/SMK, diutamakan D3 Keperawatan atau Teknik Elektromedis\nDiutamakan memiliki sertifikat pelatihan CSSD/sterilisasi\nMemahami prinsip pencegahan dan pengendalian infeksi (PPI)\nTeliti dan disiplin menjalankan SOP"], ["HRGA & IT", "Waste Controller", "Mengelola pemilahan, penyimpanan sementara, dan serah terima limbah medis/B3\nBerkoordinasi dengan transporter dan pengolah limbah berizin\nMenyusun manifest dan laporan limbah sesuai ketentuan lingkungan hidup", "Minimal D3 Kesehatan Lingkungan, Teknik Lingkungan, atau sejenis\nDiutamakan memiliki sertifikat pengelolaan limbah B3\nMemahami regulasi limbah medis dan K3\nPengalaman 1 tahun di bidang serupa menjadi nilai tambah"], ["HRGA & IT", "Driver", "Mengemudikan kendaraan operasional untuk direksi, karyawan, atau pengiriman\nMerawat kebersihan dan kondisi kendaraan\nMencatat perjalanan, BBM, dan biaya operasional", "Minimal SMA/SMK\nMemiliki SIM A yang masih berlaku (SIM B1 menjadi nilai tambah)\nPengalaman mengemudi minimal 2 tahun dan menguasai rute kota penempatan\nSopan, jujur, dan disiplin waktu"], ["HRGA & IT", "Dispatch (Kurir)", "Mengantar dan menjemput sampel, dokumen, dan hasil pemeriksaan\nMenjaga sampel tetap aman sesuai standar transportasi spesimen\nMencatat serah terima pengiriman", "Minimal SMA/SMK\nMemiliki SIM C yang masih berlaku dan sepeda motor sendiri\nMenguasai rute kota penempatan dan terbiasa memakai aplikasi peta\nJujur, cekatan, dan tepat waktu"], ["HRGA & IT", "Supervisor IT", "Mengawasi infrastruktur jaringan, server, perangkat, dan keamanan data\nMengelola sistem informasi laboratorium/klinik dan vendor IT\nMemimpin IT Staff dan menyusun rencana pengembangan sistem", "Minimal S1 Teknik Informatika, Sistem Informasi, atau sejenis\nPengalaman minimal 3 tahun di IT, 1 tahun sebagai supervisor\nMenguasai jaringan, server, backup, dan keamanan data\nDiutamakan pernah menangani SIMRS/LIS atau sistem kesehatan"], ["HRGA & IT", "IT Staff", "Memberi dukungan teknis untuk perangkat keras, perangkat lunak, dan jaringan\nMemasang dan merawat komputer, printer, dan perangkat laboratorium yang terhubung\nMencatat tiket gangguan dan penyelesaiannya", "Minimal D3/S1 Teknik Informatika atau sejenis\nFresh graduate dipersilakan\nMemahami troubleshooting hardware, Windows, dan jaringan dasar\nKomunikatif dan siap membantu pengguna"], ["HRGA & IT", "Sekretaris Perusahaan", "Mengelola jadwal, korespondensi, dan dokumen direksi\nMenyiapkan rapat, notulen, dan tindak lanjutnya\nMengarsipkan dokumen legal dan perizinan perusahaan", "Minimal D3/S1 Sekretaris, Administrasi Bisnis, Hukum, atau sejenis\nPengalaman minimal 2 tahun sebagai sekretaris atau corporate admin\nKomunikasi lisan dan tulisan yang baik, termasuk bahasa Inggris\nMampu menjaga kerahasiaan dan bekerja rapi"], ["Laboratory", "Laboratory Manager", "Memimpin operasional laboratorium, mutu, dan pengembangan layanan\nMenyusun SOP, program pemantapan mutu internal dan eksternal\nMengelola SDM, anggaran, dan kerja sama rujukan laboratorium", "Minimal S1/D4 Teknologi Laboratorium Medis, diutamakan S2\nMemiliki STR yang masih berlaku\nPengalaman minimal 5 tahun di laboratorium klinik, 2 tahun sebagai manajer/supervisor\nMemahami akreditasi laboratorium dan sistem mutu (ISO 15189 menjadi nilai tambah)"], ["Laboratory", "PJ Laboratorium", "Bertanggung jawab secara teknis dan medis atas seluruh pemeriksaan laboratorium\nMemvalidasi dan menandatangani hasil pemeriksaan\nMemastikan laboratorium memenuhi perizinan dan standar pelayanan", "Dokter Spesialis Patologi Klinik (Sp.PK), atau tenaga lain yang memenuhi syarat penanggung jawab laboratorium sesuai jenis laboratorium dan ketentuan yang berlaku\nMemiliki STR dan SIP yang masih berlaku\nBersedia menjadi penanggung jawab di laboratorium penempatan"], ["Laboratory", "Laboratory Supervisor", "Mengatur jadwal dan pembagian kerja ATLM\nMengawasi mutu pemeriksaan, kalibrasi, dan pemeliharaan alat\nMenangani kendala teknis dan melaporkan kinerja laboratorium", "Minimal D4/S1 Teknologi Laboratorium Medis\nMemiliki STR yang masih berlaku\nPengalaman minimal 3 tahun sebagai ATLM, 1 tahun sebagai koordinator/supervisor\nMemahami pemantapan mutu internal (QC) laboratorium"], ["Laboratory", "ATLM Patologi Klinik (PK)", "Melakukan pengambilan dan pengolahan sampel darah, urine, dan spesimen lain\nMelakukan pemeriksaan hematologi, kimia klinik, imunologi, dan urinalisa\nMenjalankan QC harian dan mencatat hasil pemeriksaan", "Minimal D3 Teknologi Laboratorium Medis / Analis Kesehatan\nMemiliki STR yang masih berlaku\nTerampil melakukan flebotomi\nFresh graduate dipersilakan, siap bekerja shift"], ["Laboratory", "ATLM Mikrobiologi", "Melakukan kultur, identifikasi, dan uji kepekaan mikroorganisme\nMenangani spesimen sesuai standar biosafety\nMelakukan QC media dan alat mikrobiologi", "Minimal D3/D4 Teknologi Laboratorium Medis\nMemiliki STR yang masih berlaku\nDiutamakan berpengalaman di laboratorium mikrobiologi\nMemahami biosafety dan biosecurity laboratorium"], ["Laboratory", "ATLM Patologi Anatomi (PA)", "Memproses jaringan untuk pemeriksaan histopatologi (fiksasi, pemotongan, pewarnaan)\nMenyiapkan sediaan sitologi, termasuk pap smear\nMengelola arsip blok dan slide", "Minimal D3/D4 Teknologi Laboratorium Medis\nMemiliki STR yang masih berlaku\nDiutamakan berpengalaman di laboratorium patologi anatomi\nTeliti dan terbiasa bekerja dengan bahan kimia sesuai K3"], ["Clinic", "Clinic Manager", "Memimpin operasional klinik, mutu layanan, dan kepuasan pasien\nMengelola SDM, anggaran, dan target pendapatan klinik\nMemastikan perizinan dan akreditasi klinik terpenuhi", "Minimal S1 Kesehatan (Kedokteran, Keperawatan, Kesehatan Masyarakat) atau Manajemen, diutamakan S2 MARS\nPengalaman minimal 5 tahun di fasilitas kesehatan, 2 tahun sebagai manajer\nMemahami akreditasi klinik dan kerja sama BPJS/asuransi\nKepemimpinan dan orientasi pelayanan yang kuat"], ["Clinic", "Penanggung Jawab Klinik", "Bertanggung jawab atas pelayanan medis dan keselamatan pasien di klinik\nMengawasi kepatuhan tenaga medis terhadap SOP dan standar profesi\nMenjadi penanggung jawab teknis dalam perizinan klinik", "Dokter atau dokter gigi (sesuai jenis klinik)\nMemiliki STR dan SIP yang masih berlaku\nPengalaman praktik minimal 2 tahun\nBersedia menjadi penanggung jawab di klinik penempatan"], ["Clinic", "Clinic Supervisor", "Mengatur jadwal tenaga medis dan staf klinik\nMengawasi alur pelayanan pasien dari pendaftaran sampai selesai\nMenangani keluhan pasien dan menyusun laporan harian", "Minimal D3/S1 Keperawatan atau bidang kesehatan\nMemiliki STR yang masih berlaku (untuk tenaga kesehatan)\nPengalaman minimal 3 tahun di klinik/rumah sakit, 1 tahun sebagai koordinator\nKomunikatif dan sigap menyelesaikan masalah"], ["Clinic", "Pharmacist (Apoteker)", "Mengelola obat dan bahan medis habis pakai (perencanaan, penyimpanan, distribusi)\nMelakukan pelayanan resep dan konseling obat kepada pasien\nMenyusun laporan narkotika, psikotropika, dan stok obat", "Profesi Apoteker\nMemiliki STR dan SIPA yang masih berlaku\nPengalaman 1 tahun di apotek/klinik menjadi nilai tambah\nTeliti dan memahami regulasi kefarmasian"], ["Clinic", "General Practitioner (Dokter Umum)", "Melakukan pemeriksaan, diagnosis, dan tata laksana pasien umum\nMelakukan pemeriksaan kesehatan (medical check-up) dan membuat kesimpulan kelaikan kerja\nMengisi rekam medis secara lengkap", "Dokter umum\nMemiliki STR dan SIP yang masih berlaku\nDiutamakan memiliki sertifikat Hiperkes dan/atau ACLS/ATLS\nFresh graduate (sudah internsip) dipersilakan"], ["Clinic", "Nurse (Perawat)", "Membantu dokter dalam pemeriksaan dan tindakan medis\nMelakukan pemeriksaan tanda vital, EKG, dan asuhan keperawatan\nMendokumentasikan tindakan di rekam medis", "Minimal D3 Keperawatan atau S1 Ners\nMemiliki STR yang masih berlaku\nDiutamakan memiliki sertifikat BTCLS/PPGD\nFresh graduate dipersilakan, siap bekerja shift"], ["Clinic", "Radiographer", "Melakukan pemeriksaan radiologi (rontgen) sesuai permintaan dokter\nMenjaga keselamatan radiasi bagi pasien, petugas, dan lingkungan\nMerawat alat dan mengelola arsip citra radiologi", "Minimal D3 Radiologi / Radiodiagnostik\nMemiliki STR yang masih berlaku\nDiutamakan memiliki sertifikat Petugas Proteksi Radiasi (PPR)\nPengalaman 1 tahun menjadi nilai tambah"], ["Clinic", "Medical Record Staff (Staf Rekam Medis)", "Mengelola pendaftaran pasien dan rekam medis (elektronik maupun kertas)\nMelakukan koding diagnosis dan tindakan (ICD-10 / ICD-9-CM)\nMenjaga kerahasiaan dan ketertelusuran data pasien", "Minimal D3 Rekam Medis dan Informasi Kesehatan\nMemiliki STR yang masih berlaku\nMemahami rekam medis elektronik dan koding ICD\nTeliti dan menjaga kerahasiaan data"], ["Clinic", "Medical Check-Up Admin Staff", "Mengatur jadwal dan registrasi peserta MCU perorangan maupun perusahaan\nMengumpulkan hasil pemeriksaan dan menyusun laporan MCU\nBerkoordinasi dengan klien perusahaan terkait pelaksanaan MCU", "Minimal D3 semua jurusan, diutamakan bidang kesehatan atau administrasi\nPengalaman 1 tahun di administrasi MCU/klinik menjadi nilai tambah\nMenguasai spreadsheet dan administrasi data\nRamah, teliti, dan siap bekerja di lokasi klien bila diperlukan"], ["Sales & Marketing", "Sales & Marketing Manager", "Menyusun strategi penjualan dan pemasaran layanan laboratorium dan klinik\nMemimpin tim sales, marketing, dan customer service\nMembangun kerja sama dengan perusahaan, asuransi, dan fasilitas kesehatan", "Minimal S1 Manajemen, Pemasaran, atau bidang kesehatan\nPengalaman minimal 5 tahun di sales/marketing, 2 tahun sebagai manajer\nDiutamakan berpengalaman di layanan kesehatan atau B2B\nMemiliki jaringan klien korporat menjadi nilai tambah"], ["Sales & Marketing", "Sales Staff", "Mencari dan menindaklanjuti calon klien perusahaan maupun perorangan\nMempresentasikan layanan dan menyiapkan penawaran harga\nMencapai target penjualan dan menjaga hubungan dengan klien", "Minimal D3/S1 semua jurusan\nPengalaman 1 tahun di sales, diutamakan produk/layanan kesehatan\nKomunikatif, persuasif, dan berorientasi target\nMemiliki SIM C/A dan siap mobile"], ["Sales & Marketing", "Digital Marketing Staff", "Mengelola media sosial, website, dan iklan digital perusahaan\nMembuat konten edukasi kesehatan dan promosi layanan\nMenganalisis performa kampanye dan membuat laporan", "Minimal D3/S1 Komunikasi, Pemasaran, DKV, atau sejenis\nMenguasai Meta Ads, Google Ads, dan tools analitik\nMampu membuat desain sederhana dan copywriting\nMelampirkan portofolio menjadi nilai tambah"], ["Sales & Marketing", "Customer Service Supervisor", "Mengawasi kualitas layanan pelanggan di semua kanal (telepon, WhatsApp, onsite)\nMenyusun standar layanan dan menangani keluhan yang dieskalasi\nMelatih dan mengatur jadwal tim customer service", "Minimal D3/S1 semua jurusan\nPengalaman minimal 3 tahun di customer service, 1 tahun sebagai supervisor\nDiutamakan berpengalaman di layanan kesehatan\nKomunikatif, sabar, dan mampu memimpin tim"], ["Sales & Marketing", "Customer Service Staff", "Melayani pertanyaan, pendaftaran, dan keluhan pelanggan\nMemberi informasi layanan, harga, dan jadwal pemeriksaan\nMencatat interaksi pelanggan dan menindaklanjutinya", "Minimal SMA/SMK, diutamakan D3\nFresh graduate dipersilakan\nRamah, komunikatif, dan berpenampilan rapi\nSiap bekerja shift"], ["Sales & Marketing", "Marketing Communication Staff", "Menyusun materi komunikasi: brosur, rilis, dan materi presentasi\nMengelola event, pameran, dan kegiatan promosi\nMenjaga konsistensi citra merek perusahaan", "Minimal S1 Komunikasi, Pemasaran, atau sejenis\nPengalaman 1 tahun di marketing communication atau humas\nKemampuan menulis dan berbicara di depan umum yang baik\nMenguasai tools desain dasar menjadi nilai tambah"], ["Sales & Marketing", "Sales & Marketing Admin Staff", "Menyiapkan penawaran, kontrak, dan invoice klien\nMerekap data penjualan dan pipeline klien\nMendukung administrasi tim sales dan marketing", "Minimal D3 Administrasi, Manajemen, atau sejenis\nMenguasai spreadsheet dan administrasi dokumen\nTeliti, rapi, dan tertib waktu\nFresh graduate dipersilakan"], ["Sales & Marketing", "Sales & Marketing Coordinator", "Mengoordinasikan kegiatan tim sales dan marketing harian\nMemantau pencapaian target dan menyusun laporan berkala\nMenjadi penghubung antara tim sales, operasional, dan klien", "Minimal S1 Manajemen, Pemasaran, atau sejenis\nPengalaman minimal 2 tahun di sales/marketing\nKemampuan koordinasi, analisis data, dan pelaporan yang baik\nDiutamakan berpengalaman di layanan kesehatan"], ["Finance & Accounting", "Finance & Accounting Manager", "Memimpin fungsi keuangan, akuntansi, pajak, dan anggaran\nMenyusun laporan keuangan dan analisis untuk direksi\nMengelola arus kas, penagihan, dan hubungan dengan bank serta auditor", "Minimal S1 Akuntansi, diutamakan memiliki sertifikasi (CA/Brevet)\nPengalaman minimal 5 tahun di finance/accounting, 2 tahun sebagai manajer\nMenguasai PSAK, perpajakan, dan software akuntansi\nDiutamakan berpengalaman di industri layanan kesehatan"], ["Finance & Accounting", "Finance & Accounting Staff", "Mencatat transaksi, jurnal, dan rekonsiliasi bank\nMengelola tagihan klien, piutang, dan pembayaran vendor\nMembantu penyusunan laporan keuangan dan pajak bulanan", "Minimal D3/S1 Akuntansi\nFresh graduate dipersilakan, pengalaman 1 tahun menjadi nilai tambah\nMemahami jurnal, perpajakan dasar (Brevet A/B nilai tambah)\nMenguasai spreadsheet dan software akuntansi"]];
+/* ============ DATA TAHAPAN ============ */
+const STAGES=[
+ {k:'Applied',a:'Applied (Lamaran Masuk)',c:'Terkirim'},
+ {k:'Screening',a:'Screening CV & Kesehatan',c:'Screening Administrasi'},
+ {k:'Psikotes',a:'Tes Tulis / Psikotes',c:'Psikotes'},
+ {k:'Interview HR',a:'Interview HR',c:'Wawancara HR'},
+ {k:'Interview User',a:'Interview User',c:'Wawancara User'},
+ {k:'MCU',a:'Medical Check-Up (MCU)',c:'MCU'},
+ {k:'Hired',a:'Offering / Hired (Diterima)',c:'Diterima'},
+ {k:'Rejected',a:'Rejected (Tidak Lolos)',c:'Tidak Lolos'}];
+const FLOW=STAGES.slice(0,7).map(s=>s.k);
+const stageOf=k=>STAGES.find(s=>s.k===k)||STAGES[0];
+const finalOf=k=>k==='Hired'?'Lolos':k==='Rejected'?'Gagal':'In Progress';
+const ALASAN=['Dekat dengan domisili','Dekat dengan keluarga / tempat tinggal orang tua','Pernah tinggal atau kuliah di kota ini','Siap ditempatkan di mana saja','Lainnya'];
+const KOTA=['Jakarta','Bogor','Depok','Tangerang','Bekasi','Bandung','Semarang','Yogyakarta','Surabaya','Malang','Denpasar','Medan','Palembang','Pekanbaru','Batam','Balikpapan','Samarinda','Makassar','Manado'];
+const lok=j=>j.Lokasi||'Penempatan diatur HR';
+const EDU=['SD','SMP','SMA/SMK','D1','D2','D3','D4/S1','S2','S3'];
+const HQ=[
+ {k:'Sakit_Berat',d:'Detail_Sakit',t:'Pernah sakit keras/berat atau rawat inap dalam 2 tahun terakhir?',ph:'Sebutkan penyakit / alasan rawat inap dan kapan'},
+ {k:'Riwayat_Kecelakaan',d:'Detail_Kecelakaan',t:'Pernah mengalami kecelakaan kerja atau lalu lintas yang berdampak pada fisik?',ph:'Ceritakan singkat kejadian dan dampaknya'},
+ {k:'Narkoba_Alkohol',d:null,t:'Pernah mengonsumsi obat-obatan terlarang, narkotika, atau alkohol?'},
+ {k:'Obat_Rutin',d:'Detail_Obat',t:'Saat ini mengonsumsi obat-obatan rutin?',ph:'Nama obat dan untuk apa'}];
+
+/* ============ UTIL ============ */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid=p=>p+'-'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();
+const pad=n=>String(n).padStart(2,'0');
+const toLocalInput=d=>{d=new Date(d);return isNaN(d)?'':`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const fmtDate=d=>{d=new Date(d);return isNaN(d)?'-':d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})};
+const fmtDT=d=>{d=new Date(d);return isNaN(d)?'-':d.toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+const sameDay=(a,b)=>{a=new Date(a);b=new Date(b);return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate()};
+const rupiah=v=>v===''||v==null||isNaN(+v)?'-':'Rp '+(+v).toLocaleString('id-ID');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+function toast(msg,ms=3800){const t=$('#toast');t.textContent=msg;t.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hide'),ms)}
+async function sha(s){if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return 'x'+h}
+function jobState(j){const now=Date.now(),o=new Date(j.Tgl_Buka).getTime(),c=new Date(j.Batas_Waktu_Tutup).getTime();if(j.Status_Job==='Closed'&&!isNaN(c)&&c<now)return'Closed';if(!isNaN(o)&&now<o)return'Soon';if(!isNaN(c)&&now>c)return'Closed';return'Open'}
+const stateChip=j=>{const s=jobState(j);return s==='Open'?'<span class="chip">Dibuka</span>':s==='Soon'?`<span class="chip soon">Buka ${esc(fmtDate(j.Tgl_Buka))}</span>`:'<span class="chip closed">Ditutup</span>'};
+const healthFlag=h=>!!h&&HQ.some(q=>h[q.k]==='Ya');
+function fileToB64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f)})}
+function b64ToUrl(b64,mime){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([u],{type:mime}))}
+
+/* ============ API (online: Google Apps Script, demo: localStorage) ============ */
+const DEMO=!CONFIG.API_URL;
+let session=store.get('pr_session',null);
+async function api(action,data={}){
+  const body={action,token:session&&session.token,data};
+  if(!DEMO){
+    const r=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+    const j=await r.json();if(!j.ok)throw new Error(j.error||'Terjadi kesalahan');return j.data;
+  }
+  try{return await Local.handle(body)}catch(e){throw e}
+}
+
+const Local=(()=>{
+  const K='pr_db_v2',KF='pr_files_v1',KS='pr_sess_v1';
+  let mem=null,memFiles=null,memSess=null;
+  const db=()=>mem||(mem=store.get(K,null))||(mem=seed());
+  const save=()=>{if(!store.set(K,mem))toast('Penyimpanan browser penuh, data demo cuma bertahan sampai halaman ditutup.')};
+  const files=()=>memFiles||(memFiles=store.get(KF,{}));
+  const sess=()=>memSess||(memSess=store.get(KS,{}));
+  const err=m=>{throw new Error(m)};
+  function seed(){
+    const d=new Date(),day=864e5,t=x=>new Date(d.getTime()+x*day).toISOString();
+    const jobs=POSISI_PMU.map(([dep,jud,des,kua],i)=>({Job_ID:'JOB-PMU-'+String(i+1).padStart(2,'0'),Judul_Posisi:jud,Perusahaan:CONFIG.NAMA_PERUSAHAAN,Tipe:'Internal',Departemen:dep,Lokasi:'',Deskripsi:des,Kualifikasi:kua,Tgl_Buka:t(-1),Batas_Waktu_Tutup:t(30),Status_Job:'Open'}));
+    const mk=(i,n,edu,stage,daysAgo,ya)=>({u:{User_ID:'USR-DEMO'+i,NIK:'3171000000000'+(100+i),Nama_Lengkap:n,Email:'contoh'+i+'@mail.test',Password_Hash:'',No_WA:'0812000000'+(10+i),Tempat_Lahir:'Bandung',Tgl_Lahir:'1998-0'+i+'-1'+i,Jenis_Kelamin:i%2?'Laki-laki':'Perempuan',Alamat:'Jl. Contoh No. '+i,Pendidikan:edu,Ekspektasi_Gaji:5500000+i*250000,URL_Foto:'',URL_CV:'',Created_At:t(-daysAgo)},
+      h:{User_ID:'USR-DEMO'+i,Sakit_Berat:ya?'Ya':'Tidak',Detail_Sakit:ya?'Tifus, rawat inap 5 hari (2025)':'',Riwayat_Kecelakaan:'Tidak',Detail_Kecelakaan:'',Narkoba_Alkohol:'Tidak',Obat_Rutin:'Tidak',Detail_Obat:'',Kondisi_Khusus:'',Updated_At:t(-daysAgo)},
+      a:{App_ID:'APP-DEMO'+i,User_ID:'USR-DEMO'+i,Job_ID:i===3?'JOB-PMU-18':'JOB-PMU-05',Pref_Kota_1:i===2?'Bandung':'Jakarta',Pref_Kota_2:'',Alasan_Pref:'Dekat dengan domisili',Ket_Alasan:'',Penempatan:'',Tgl_Apply:t(-daysAgo),Status_Tahapan:stage,Status_Akhir:finalOf(stage),Status_PDP:'Agreed',QR_Payload:n+' | 3171000000000'+(100+i)+' | '+t(-daysAgo)+' | PDP-DEMO'+i,QR_Img:'',URL_PDF_PDP:'',Catatan_Admin:'',Riwayat:[{s:'Applied',at:t(-daysAgo)}].concat(stage!=='Applied'?[{s:stage,at:t(-daysAgo+1)}]:[])}});
+    const s=[mk(1,'Rina Contoh','D3','Screening',4,false),mk(2,'Budi Contoh','D4/S1','Applied',0,true),mk(3,'Andi Contoh','SMA/SMK','Interview HR',6,false)];
+    return{users:s.map(x=>x.u),exps:[{Exp_ID:'EXP-DEMO1',User_ID:'USR-DEMO1',Nama_Perusahaan:'PT Contoh Abadi',Jabatan:'Admin',Tahun_Mulai:'2021',Tahun_Selesai:'2024',Uraian_Tugas:'Input data karyawan dan rekap absensi.'}],health:s.map(x=>x.h),jobs,apps:s.map(x=>x.a),admins:[{Email:'admin@portal.test',Nama:'Admin HR',Password_Hash:'DEMO:admin123'}],resets:{}};
+  }
+  const me=tok=>{const s=sess()[tok];if(!s)err('Sesi habis, silakan masuk lagi.');return s};
+  const needUser=tok=>{const s=me(tok);if(s.role!=='user')err('Akses ditolak');return db().users.find(u=>u.User_ID===s.id)||err('Akun tidak ditemukan')};
+  const needAdmin=tok=>{const s=me(tok);if(s.role!=='admin')err('Khusus admin');return s};
+  const newSess=(id,role)=>{const t=rid('TOK');sess()[t]={id,role,at:Date.now()};store.set(KS,memSess);return t};
+  const pubUser=u=>{const{Password_Hash,...r}=u;return r};
+  const pubApp=a=>{const{Catatan_Admin,...r}=a;r.Riwayat=(a.Riwayat||[]).map(x=>({s:x.s,at:x.at}));return r};
+  const fileUrl=(f,id)=>f[id]?id:'';
+  const handlers={
+    'jobs.list':()=>db().jobs,
+    async 'auth.register'(_,d){
+      const x=db(),email=String(d.email||'').trim().toLowerCase(),nik=String(d.nik||'').trim();
+      if(!/^\d{16}$/.test(nik))err('NIK harus 16 digit angka.');
+      if(x.users.some(u=>u.NIK===nik))err('NIK ini sudah terdaftar. Silakan masuk atau pakai Lupa Password.');
+      if(x.users.some(u=>u.Email.toLowerCase()===email))err('Email ini sudah terdaftar.');
+      const u={User_ID:rid('USR'),NIK:nik,Nama_Lengkap:String(d.nama||'').trim(),Email:email,Password_Hash:await sha(email+'|'+d.password),No_WA:'',Tempat_Lahir:'',Tgl_Lahir:'',Jenis_Kelamin:'',Alamat:'',Pendidikan:'',Ekspektasi_Gaji:'',URL_Foto:'',URL_CV:'',Created_At:new Date().toISOString()};
+      x.users.push(u);save();return{token:newSess(u.User_ID,'user'),role:'user'};
+    },
+    async 'auth.login'(_,d){
+      const x=db(),id=String(d.id||'').trim().toLowerCase();
+      const u=x.users.find(u=>u.Email.toLowerCase()===id||u.NIK===id);
+      if(!u||u.Password_Hash!==await sha(u.Email.toLowerCase()+'|'+d.password))err('Email/NIK atau password salah.');
+      return{token:newSess(u.User_ID,'user'),role:'user'};
+    },
+    'auth.forgot'(_,d){
+      const x=db(),u=x.users.find(u=>u.Email.toLowerCase()===String(d.email||'').trim().toLowerCase());
+      if(!u)return{sent:true};
+      const code=String(Math.floor(100000+Math.random()*900000));x.resets[u.Email]={code,exp:Date.now()+15*60e3};save();
+      return{sent:true,demoCode:code};
+    },
+    async 'auth.reset'(_,d){
+      const x=db(),email=String(d.email||'').trim().toLowerCase(),r=x.resets[email];
+      if(!r||r.code!==String(d.code).trim()||r.exp<Date.now())err('Kode salah atau sudah kedaluwarsa.');
+      const u=x.users.find(u=>u.Email.toLowerCase()===email);u.Password_Hash=await sha(email+'|'+d.password);delete x.resets[email];save();return{ok:true};
+    },
+    'auth.logout'(tok){delete sess()[tok];store.set(KS,memSess);return{}},
+    'admin.login'(_,d){
+      const a=db().admins.find(a=>a.Email===String(d.email||'').trim().toLowerCase());
+      if(!a||a.Password_Hash!=='DEMO:'+d.password)err('Email atau password admin salah.');
+      return{token:newSess(a.Email,'admin'),role:'admin',nama:a.Nama};
+    },
+    'me.get'(tok){
+      const u=needUser(tok),x=db();
+      return{user:pubUser(u),exps:x.exps.filter(e=>e.User_ID===u.User_ID),health:x.health.find(h=>h.User_ID===u.User_ID)||null,apps:x.apps.filter(a=>a.User_ID===u.User_ID).map(pubApp)};
+    },
+    'me.saveProfile'(tok,d){
+      const u=needUser(tok),x=db(),p=d.profile||{};
+      for(const k of['Nama_Lengkap','Tempat_Lahir','Tgl_Lahir','Jenis_Kelamin','Alamat','No_WA','Pendidikan','Ekspektasi_Gaji','Simpan_Data'])if(k in p)u[k]=String(p[k]).trim();
+      x.exps=x.exps.filter(e=>e.User_ID!==u.User_ID).concat((d.exps||[]).map(e=>({Exp_ID:e.Exp_ID||rid('EXP'),User_ID:u.User_ID,Nama_Perusahaan:e.Nama_Perusahaan,Jabatan:e.Jabatan,Tahun_Mulai:e.Tahun_Mulai,Tahun_Selesai:e.Tahun_Selesai,Uraian_Tugas:e.Uraian_Tugas})));
+      save();return{ok:true};
+    },
+    'me.upload'(tok,d){
+      const u=needUser(tok),f=files(),id=rid(d.kind==='foto'?'FOTO':'CV');
+      const old=d.kind==='foto'?u.URL_Foto:u.URL_CV;if(old)delete f[old];
+      f[id]={name:d.name,mime:d.mime,data:d.data};
+      if(!store.set(KF,f))toast('File terlalu besar buat disimpan permanen di mode demo. File tetap bisa dipakai sampai halaman ditutup.',6000);
+      if(d.kind==='foto')u.URL_Foto=id;else u.URL_CV=id;save();return{id};
+    },
+    'me.file'(tok,d){const u=needUser(tok),id=d.kind==='foto'?u.URL_Foto:u.URL_CV;const f=files()[id];return f?{mime:f.mime,data:f.data,name:f.name}:null},
+    'me.saveHealth'(tok,d){
+      const u=needUser(tok),x=db(),h={User_ID:u.User_ID,Updated_At:new Date().toISOString()};
+      for(const q of HQ){h[q.k]=d[q.k]==='Ya'?'Ya':'Tidak';if(q.d)h[q.d]=h[q.k]==='Ya'?String(d[q.d]||'').trim():''}
+      h.Kondisi_Khusus=String(d.Kondisi_Khusus||'').trim();
+      x.health=x.health.filter(r=>r.User_ID!==u.User_ID);x.health.push(h);save();return{ok:true};
+    },
+    'me.apply'(tok,d){
+      const u=needUser(tok),x=db(),j=x.jobs.find(j=>j.Job_ID===d.jobId);
+      if(!j)err('Lowongan tidak ditemukan.');if(jobState(j)!=='Open')err('Lowongan ini sedang tidak menerima lamaran.');
+      if(!d.agreed)err('Persetujuan PDP diperlukan sebelum lamaran dikirim.');
+      if(!['Ya','Tidak'].includes(d.simpan))err('Pilih dulu opsi penyimpanan data di surat PDP.');
+      const pf=d.pref||{};if(!String(pf.Pref_Kota_1||'').trim()||!ALASAN.includes(pf.Alasan_Pref)||(pf.Alasan_Pref==='Lainnya'&&!String(pf.Ket_Alasan||'').trim()))err('Lengkapi preferensi kota penempatan dan alasannya.');
+      if(!x.health.some(h=>h.User_ID===u.User_ID))err('Screening kesehatan belum diisi.');
+      if(x.apps.some(a=>a.User_ID===u.User_ID&&a.Job_ID===j.Job_ID))err('Kamu sudah melamar posisi ini.');
+      const a={App_ID:rid('APP'),User_ID:u.User_ID,Job_ID:j.Job_ID,Tgl_Apply:d.timestamp,Status_Tahapan:'Applied',Status_Akhir:'In Progress',Status_PDP:'Agreed',QR_Payload:d.qrPayload,QR_Img:d.qrImg,Doc_ID:d.docId,Pilihan_Simpan:d.simpan,Pref_Kota_1:String(pf.Pref_Kota_1).trim(),Pref_Kota_2:String(pf.Pref_Kota_2||'').trim(),Alasan_Pref:pf.Alasan_Pref,Ket_Alasan:String(pf.Ket_Alasan||'').trim(),Penempatan:'',URL_PDF_PDP:'',Catatan_Admin:'',Riwayat:[{s:'Applied',at:d.timestamp}]};
+      u.Simpan_Data=d.simpan;x.apps.push(a);save();return{app:pubApp(a),emailed:false};
+    },
+    'admin.data'(tok){needAdmin(tok);const x=db();return{jobs:x.jobs,users:x.users.map(pubUser),health:x.health,apps:x.apps}},
+    'admin.saveJob'(tok,d){
+      needAdmin(tok);const x=db(),j=d.job;
+      if(!j.Judul_Posisi||!j.Batas_Waktu_Tutup)err('Judul posisi dan batas waktu wajib diisi.');
+      j.Status_Job=new Date(j.Batas_Waktu_Tutup)<new Date()?'Closed':'Open';
+      if(j.Job_ID){const i=x.jobs.findIndex(o=>o.Job_ID===j.Job_ID);if(i<0)err('Lowongan tidak ditemukan');x.jobs[i]={...x.jobs[i],...j}}
+      else{j.Job_ID=rid('JOB');x.jobs.push(j)}
+      save();return{job:j};
+    },
+    'admin.deleteJob'(tok,d){needAdmin(tok);const x=db();if(x.apps.some(a=>a.Job_ID===d.jobId))err('Lowongan ini sudah punya pelamar. Ubah batas waktunya saja supaya tertutup, biar data pelamar tetap aman.');x.jobs=x.jobs.filter(j=>j.Job_ID!==d.jobId);save();return{}},
+    'admin.candidate'(tok,d){needAdmin(tok);const x=db(),u=x.users.find(u=>u.User_ID===d.userId);return{user:pubUser(u),exps:x.exps.filter(e=>e.User_ID===u.User_ID),health:x.health.find(h=>h.User_ID===u.User_ID)||null,apps:x.apps.filter(a=>a.User_ID===u.User_ID)}},
+    'admin.file'(tok,d){needAdmin(tok);const f=files()[d.id];return f?{mime:f.mime,data:f.data,name:f.name}:null},
+    'admin.setPlacement'(tok,d){needAdmin(tok);const a=db().apps.find(a=>a.App_ID===d.appId);if(!a)err('Lamaran tidak ditemukan.');a.Penempatan=String(d.kota||'').trim();save();return{ok:true}},
+    'admin.updateStatus'(tok,d){
+      needAdmin(tok);const x=db(),now=new Date().toISOString();let n=0;
+      if(!STAGES.some(s=>s.k===d.stage))err('Tahapan tidak dikenal');
+      for(const a of x.apps)if(d.appIds.includes(a.App_ID)){a.Status_Tahapan=d.stage;a.Status_Akhir=finalOf(d.stage);(a.Riwayat=a.Riwayat||[]).push({s:d.stage,at:now,note:d.note||''});if(d.note)a.Catatan_Admin=(a.Catatan_Admin?a.Catatan_Admin+'\n':'')+fmtDate(now)+' · '+d.note;n++}
+      save();return{updated:n};
+    }
+  };
+  return{async handle({action,token,data}){const h=handlers[action];if(!h)throw new Error('Aksi tidak dikenal: '+action);return JSON.parse(JSON.stringify(await h(token,data||{})))}};
+})();
+
+/* ============ STATE & ROUTER ============ */
+const S={jobs:[],me:null,admin:null,adminTab:'dashboard',filters:{q:'',tipe:'',lok:''},af:{q:'',job:'',edu:'',stage:'',flag:''},sel:new Set()};
+const ROUTES={lowongan:viewJobs,masuk:viewLogin,daftar:viewRegister,lupa:viewForgot,profil:viewProfile,kesehatan:viewHealth,lamaran:viewMyApps,admin:viewAdmin,'admin-masuk':viewAdminLogin};
+function go(h){if(location.hash==='#'+h)render();else location.hash=h}
+function setSession(s){session=s;if(s)store.set('pr_session',s);else store.del('pr_session')}
+function renderMenu(){
+  const h=(location.hash||'#lowongan').slice(1);const items=[['lowongan','Lowongan']];
+  if(session&&session.role==='user')items.push(['lamaran','Lamaran saya'],['profil','Profil'],['kesehatan','Screening kesehatan'],['keluar','Keluar']);
+  else if(session&&session.role==='admin')items.push(['admin','Dashboard admin'],['keluar','Keluar']);
+  else items.push(['masuk','Masuk'],['daftar','Daftar'],['admin-masuk','Admin']);
+  $('#menu').innerHTML=items.map(([k,t])=>`<a href="#${k}" class="${h===k?'on':''}">${t}</a>`).join('');
+}
+async function render(){
+  let h=(location.hash||'#lowongan').slice(1);
+  if(h==='keluar'){try{await api('auth.logout')}catch(e){}setSession(null);S.me=null;S.admin=null;S.afterLogin=null;stopPoll();location.hash='lowongan';return}
+  if(!ROUTES[h])h='lowongan';
+  if(['profil','kesehatan','lamaran'].includes(h)&&!(session&&session.role==='user')){toast('Masuk dulu ya.');location.hash='masuk';return}
+  if(h==='admin'&&!(session&&session.role==='admin')){location.hash='admin-masuk';return}
+  renderMenu();closeModal();
+  try{await ROUTES[h]()}catch(e){handleErr(e)}
+  window.scrollTo({top:0});
+}
+function handleErr(e){const m=e&&e.message||String(e);if(/Sesi habis/.test(m)){setSession(null);renderMenu();toast(m);location.hash='masuk';return}toast(m,5000)}
+const app=html=>{$('#app').innerHTML=html};
+async function loadMe(){S.me=await api('me.get');return S.me}
+
+/* ============ LOWONGAN ============ */
+async function viewJobs(){
+  app(`<section class="hero band"><div class="wrap"><h1>Temukan pekerjaan berikutnya di sini</h1>
+  <p>Lowongan dari perusahaan kami dan mitra. Buat akun sekali, lengkapi profil, lalu lamar posisi yang cocok dan pantau statusnya kapan saja.</p>
+  <div class="search"><input id="fq" placeholder="Cari posisi, departemen, atau perusahaan" aria-label="Cari lowongan" value="${esc(S.filters.q)}">
+  <select id="ft" aria-label="Jenis lowongan"><option value="">Semua jenis lowongan</option><option value="Internal">Perusahaan kami</option><option value="Umum">Lowongan umum / mitra</option></select>
+  <select id="fd" aria-label="Departemen"><option value="">Semua departemen</option></select>
+  <select id="fl" aria-label="Lokasi"><option value="">Semua lokasi</option></select></div></div></section>
+  <section class="band"><div class="wrap"><div class="row" style="margin-bottom:14px"><h2 style="margin:0">Lowongan</h2><span id="jcount" class="muted"></span>
+  <label class="row small right" style="margin:0;font-weight:400"><input type="checkbox" id="fc" style="width:18px;min-height:18px;height:18px;accent-color:var(--green)"> Tampilkan yang sudah ditutup</label></div>
+  <div id="jobs" class="jobs"></div></div></section>`);
+  S.jobs=await api('jobs.list');
+  const locs=[...new Set(S.jobs.map(j=>j.Lokasi).filter(Boolean))].sort();
+  $('#fl').innerHTML+=locs.map(l=>`<option>${esc(l)}</option>`).join('');
+  const deps=[...new Set(S.jobs.map(j=>j.Departemen).filter(Boolean))];
+  $('#fd').innerHTML+=deps.map(d=>`<option>${esc(d)}</option>`).join('');
+  $('#ft').value=S.filters.tipe;$('#fl').value=S.filters.lok;$('#fd').value=S.filters.dep||'';
+  const draw=()=>{
+    const q=S.filters.q.toLowerCase(),showC=$('#fc').checked;
+    const list=S.jobs.filter(j=>(showC||jobState(j)!=='Closed')&&(!S.filters.tipe||j.Tipe===S.filters.tipe)&&(!S.filters.lok||j.Lokasi===S.filters.lok)&&(!S.filters.dep||j.Departemen===S.filters.dep)&&(!q||[j.Judul_Posisi,j.Departemen,j.Perusahaan,j.Lokasi].join(' ').toLowerCase().includes(q)))
+      .sort((a,b)=>({Open:0,Soon:1,Closed:2}[jobState(a)]-{Open:0,Soon:1,Closed:2}[jobState(b)])||new Date(a.Batas_Waktu_Tutup)-new Date(b.Batas_Waktu_Tutup)||S.jobs.indexOf(a)-S.jobs.indexOf(b));
+    $('#jcount').textContent=list.length+' posisi';
+    $('#jobs').innerHTML=list.length?list.map(j=>`<article class="card job"><div class="row">${stateChip(j)}<span class="chip gray">${j.Tipe==='Umum'?'Lowongan umum':'Perusahaan kami'}</span></div>
+      <h3>${esc(j.Judul_Posisi)}</h3><div class="meta"><span>${esc(j.Perusahaan)}</span><span>${esc(j.Departemen)}</span><span>${esc(lok(j))}</span></div>
+      <div class="foot"><span class="small muted">Tutup ${esc(fmtDT(j.Batas_Waktu_Tutup))}</span><button class="ghost right" data-job="${esc(j.Job_ID)}">Lihat detail</button></div></article>`).join('')
+      :`<div class="empty" style="grid-column:1/-1">Belum ada lowongan yang cocok. Coba ubah kata kunci atau filter.</div>`;
+  };
+  $('#fq').oninput=e=>{S.filters.q=e.target.value;draw()};$('#ft').onchange=e=>{S.filters.tipe=e.target.value;draw()};$('#fl').onchange=e=>{S.filters.lok=e.target.value;draw()};$('#fd').onchange=e=>{S.filters.dep=e.target.value;draw()};$('#fc').onchange=draw;
+  $('#jobs').onclick=e=>{const b=e.target.closest('[data-job]');if(b)openJob(b.dataset.job)};
+  draw();
+}
+const lines=t=>String(t||'').split('\n').filter(Boolean).map(l=>`<li>${esc(l)}</li>`).join('');
+function openJob(id){
+  const j=S.jobs.find(x=>x.Job_ID===id);if(!j)return;const st=jobState(j);
+  const applied=S.me&&S.me.apps.some(a=>a.Job_ID===id);
+  modal(`<div class="head"><div style="flex:1"><div class="row" style="margin-bottom:8px">${stateChip(j)}<span class="chip gray">${j.Tipe==='Umum'?'Lowongan umum':'Perusahaan kami'}</span></div><h2>${esc(j.Judul_Posisi)}</h2>
+  <div class="meta"><span>${esc(j.Perusahaan)}</span><span>${esc(j.Departemen)}</span><span>${esc(lok(j))}</span></div></div><button class="x" data-close aria-label="Tutup">✕</button></div>
+  <p class="small muted">Dibuka ${esc(fmtDT(j.Tgl_Buka))} · Batas pendaftaran ${esc(fmtDT(j.Batas_Waktu_Tutup))}</p>
+  <h3>Deskripsi pekerjaan</h3><ul>${lines(j.Deskripsi)}</ul><h3>Kualifikasi</h3><ul>${lines(j.Kualifikasi)}</ul>
+  <div class="row" style="margin-top:16px">${applied?'<span class="chip">Kamu sudah melamar posisi ini</span><a class="btn ghost" href="#lamaran">Lihat status</a>':st==='Open'?`<button id="applyBtn">Lamar posisi ini</button>`:`<button disabled>${st==='Soon'?'Belum dibuka':'Pendaftaran sudah ditutup'}</button>`}</div>`);
+  const b=$('#applyBtn');if(b)b.onclick=()=>startApply(j);
+}
+
+/* ============ ALUR LAMAR + PDP ============ */
+const PROFILE_REQ=[['Nama_Lengkap','Nama lengkap'],['NIK','NIK'],['Tempat_Lahir','Tempat lahir'],['Tgl_Lahir','Tanggal lahir'],['Jenis_Kelamin','Jenis kelamin'],['Alamat','Alamat domisili'],['No_WA','Nomor WhatsApp'],['Pendidikan','Pendidikan terakhir'],['Ekspektasi_Gaji','Ekspektasi gaji'],['URL_Foto','Foto profil'],['URL_CV','File CV']];
+const missing=u=>PROFILE_REQ.filter(([k])=>!String(u[k]??'').trim()).map(x=>x[1]);
+async function startApply(j){
+  if(!(session&&session.role==='user')){closeModal();toast('Masuk atau daftar dulu untuk melamar.');S.afterLogin=j.Job_ID;go('masuk');return}
+  try{await loadMe()}catch(e){return handleErr(e)}
+  const m=missing(S.me.user);
+  if(m.length){closeModal();toast('Lengkapi profil dulu: '+m.join(', '),6000);go('profil');return}
+  if(!S.me.health){closeModal();toast('Isi screening kesehatan dulu ya, cuma sebentar.');go('kesehatan');return}
+  if(S.me.apps.some(a=>a.Job_ID===j.Job_ID)){toast('Kamu sudah melamar posisi ini.');return}
+  prefModal(j);
+}
+const SIMPAN_OPT=[['Ya','Ya, data saya <b>boleh disimpan</b> dalam basis data kandidat dan saya bersedia dihubungi untuk lowongan lain yang sesuai selama masa berlaku persetujuan.'],['Tidak','Tidak, data saya <b>hanya digunakan</b> untuk lowongan yang saya lamar saat ini.']];
+const pdpBody=pil=>CONFIG.PDP_HTML.replaceAll('{NAMA_PERUSAHAAN}',esc(CONFIG.NAMA_PERUSAHAAN)).replace('{{PILIHAN_SIMPAN}}','<div class="box">'+SIMPAN_OPT.map(([k,t])=>`<div class="opt ${pil===k?'on':''}">${pil===k?'&#9745;':'&#9744;'}&nbsp; ${t}</div>`).join('')+'</div>');
+function letterHTML(u,j,sig,pil){
+  return `<h1>Surat Pernyataan Persetujuan Pemrosesan Data Pribadi</h1><div class="sub">${esc(CONFIG.NAMA_PORTAL)}${j?' · Posisi: '+esc(j.Judul_Posisi):''}</div><hr>
+  ${pdpBody(pil)}
+  <div class="sgn"><table><tr><td><b>Nama Lengkap</b></td><td>: ${esc(u.Nama_Lengkap)}</td></tr><tr><td><b>NIK</b></td><td>: ${esc(u.NIK)}</td></tr>
+  <tr><td><b>Tanggal &amp; Waktu Persetujuan</b></td><td>: ${sig?esc(fmtDT(sig.timestamp)):'-'}</td></tr><tr><td><b>ID Dokumen</b></td><td>: ${sig?esc(sig.docId):'-'}</td></tr>
+  <tr><td colspan="2" class="note" style="padding-top:6px">Disetujui secara elektronik melalui ${esc(CONFIG.NAMA_PORTAL)}.</td></tr></table>
+  ${sig?`<img src="${sig.qrImg}" alt="QR tanda tangan digital">`:'<div class="qrph">QR muncul setelah ditandatangani</div>'}</div>`;
+}
+function makeQR(text){const q=qrcode(0,'M');q.addData(unescape(encodeURIComponent(text)));q.make();return q.createDataURL(6,4)}
+function prefModal(j){
+  const last=[...S.me.apps].sort((a,b)=>new Date(b.Tgl_Apply)-new Date(a.Tgl_Apply))[0]||{};
+  modal(`<div class="head"><h2>Preferensi penempatan</h2><button class="x" data-close aria-label="Tutup">✕</button></div>
+  <p class="small muted">Langkah 1 dari 2 untuk melamar <b>${esc(j.Judul_Posisi)}</b>. Penempatan akhir ditentukan tim HR, tapi pilihan kamu jadi bahan pertimbangan.</p>
+  <form id="pf" novalidate><div class="grid2"><div class="field"><label class="req" for="k1">Kota pilihan utama</label><input id="k1" list="kotaList" autocomplete="off" value="${esc(last.Pref_Kota_1||'')}"></div>
+  <div class="field"><label for="k2">Kota pilihan kedua</label><input id="k2" list="kotaList" autocomplete="off" placeholder="Opsional" value="${esc(last.Pref_Kota_2||'')}"></div></div>
+  <div class="field"><label class="req">Alasan memilih kota tersebut</label><div class="yn" id="alBox" style="flex-direction:column;align-items:stretch">${ALASAN.map(a=>`<label><input type="radio" name="al" value="${esc(a)}" ${last.Alasan_Pref===a?'checked':''}> ${esc(a)}</label>`).join('')}</div></div>
+  <div class="field"><label for="ket" id="ketL">Keterangan tambahan</label><textarea id="ket" style="min-height:70px" placeholder="Misalnya: rumah saya di Cibinong, 20 menit dari pusat kota Bogor.">${esc(last.Ket_Alasan||'')}</textarea></div>
+  <div class="err" id="per"></div><div class="row"><button>Lanjut ke persetujuan data</button><button type="button" class="ghost" data-close>Batal</button></div></form>`);
+  const sync=()=>{const v=($('input[name=al]:checked')||{}).value;$('#ketL').className=v==='Lainnya'?'req':''};sync();$('#alBox').onchange=sync;
+  $('#pf').onsubmit=e=>{e.preventDefault();const k1=$('#k1').value.trim(),k2=$('#k2').value.trim(),al=($('input[name=al]:checked')||{}).value,ket=$('#ket').value.trim();
+    const er=!k1?'Isi kota pilihan utama.':!al?'Pilih alasannya.':al==='Lainnya'&&!ket?'Tuliskan alasannya di keterangan.':k2&&k2.toLowerCase()===k1.toLowerCase()?'Kota pilihan kedua sama dengan pilihan utama.':'';
+    if(er){$('#per').textContent=er;return}
+    pdpModal(j,{Pref_Kota_1:k1,Pref_Kota_2:k2,Alasan_Pref:al,Ket_Alasan:ket})};
+}
+function pdpModal(j,pref){
+  const u=S.me.user;let sig=null,pil=u.Simpan_Data==='Ya'||u.Simpan_Data==='Tidak'?u.Simpan_Data:'';
+  modal(`<div class="head"><h2>Persetujuan data pribadi</h2><button class="x" data-close aria-label="Tutup">✕</button></div>
+  <p class="small muted">Langkah 2 dari 2. Lamaran untuk <b>${esc(j.Judul_Posisi)}</b> dikirim. Baca dulu suratnya, lalu tanda tangani secara digital.</p>
+  <div class="letter print-area" id="letter">${letterHTML(u,j,null,pil)}</div>
+  <div class="field" style="margin-top:14px"><label class="req">Pilihan penyimpanan data (bagian 3)</label><div class="yn" id="pilBox">${SIMPAN_OPT.map(([k])=>`<label><input type="radio" name="pil" value="${k}" ${pil===k?'checked':''}> ${k==='Ya'?'Boleh disimpan untuk lowongan lain':'Hanya untuk lowongan ini'}</label>`).join('')}</div><div class="hint">Bisa diubah kapan saja di halaman Profil.</div></div>
+  <div class="agree" id="agreeBox"><input type="checkbox" id="agree"><label for="agree">Saya sudah membaca surat di atas dan setuju data pribadi saya diproses untuk keperluan rekrutmen.</label></div>
+  <div class="row"><button class="ghost" id="noBtn">Tidak setuju</button><button id="signBtn" disabled>Setuju &amp; Tanda Tangani</button><button id="sendBtn" class="right" disabled>Kirim Lamaran</button></div>
+  <p class="tiny muted" id="pdpNote">Pilih penyimpanan data dan centang persetujuan untuk tanda tangan. Tombol Kirim Lamaran aktif setelah surat ditandatangani.</p>`);
+  const ag=$('#agree'),sb=$('#signBtn'),send=$('#sendBtn');
+  const canSign=()=>{sb.disabled=!ag.checked||!pil||!!sig};ag.onchange=canSign;
+  $('#pilBox').onchange=e=>{if(sig)return;pil=e.target.value;const st=$('#letter').scrollTop;$('#letter').innerHTML=letterHTML(u,j,null,pil);$('#letter').scrollTop=st;canSign()};
+  $('#noBtn').onclick=()=>{closeModal();toast('Oke, lamaran tidak dikirim. Kamu bisa melamar lagi kapan saja kalau berubah pikiran.',5000)};
+  sb.onclick=()=>{
+    const ts=new Date().toISOString(),docId=rid('PDP'),payload=`${u.Nama_Lengkap} | ${u.NIK} | ${ts} | ${docId}`;
+    sig={timestamp:ts,docId,qrPayload:payload,qrImg:makeQR(payload),simpan:pil};
+    $('#letter').innerHTML=letterHTML(u,j,sig,pil);$('#letter').scrollTop=1e6;
+    ag.disabled=true;for(const r of document.querySelectorAll('input[name=pil]'))r.disabled=true;sb.disabled=true;sb.textContent='Sudah ditandatangani';send.disabled=false;$('#pdpNote').textContent='Surat sudah bertanda tangan QR. Klik Kirim Lamaran untuk menyelesaikan.';
+  };
+  send.onclick=async()=>{
+    if(!sig||!ag.checked)return;send.disabled=true;send.textContent='Mengirim…';
+    try{
+      const r=await api('me.apply',{jobId:j.Job_ID,agreed:true,...sig,pref});
+      modal(`<div class="head"><h2>Lamaran terkirim</h2><button class="x" data-close aria-label="Tutup">✕</button></div>
+      <p>Lamaran kamu untuk <b>${esc(j.Judul_Posisi)}</b> sudah masuk. ${r.emailed?'Salinan surat PDP (PDF) sudah dikirim ke email kamu.':DEMO?'Di mode demo, email tidak dikirim. Di versi online, salinan PDF otomatis dikirim ke email kamu.':'Salinan surat PDP sedang diproses dan akan dikirim ke email kamu.'}</p>
+      <div class="row"><a class="btn" href="#lamaran">Pantau status lamaran</a><button class="ghost" data-close>Tutup</button></div>`);
+      await loadMe();
+    }catch(e){send.disabled=false;send.textContent='Kirim Lamaran';handleErr(e)}
+  };
+}
+
+/* ============ AUTH ============ */
+function viewLogin(){
+  app(`<section class="band"><div class="narrow card"><h2>Masuk</h2><p class="muted small">Belum punya akun? <a href="#daftar">Daftar di sini</a>.</p>
+  <form id="f"><div class="field"><label for="id" class="req">Email atau NIK</label><input id="id" autocomplete="username" required></div>
+  <div class="field"><label for="pw" class="req">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+  <div class="row"><button>Masuk</button><a class="right small" href="#lupa">Lupa password?</a></div></form></div></section>`);
+  $('#f').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;
+    try{const r=await api('auth.login',{id:$('#id').value,password:$('#pw').value});setSession(r);await loadMe();toast('Selamat datang kembali, '+S.me.user.Nama_Lengkap.split(' ')[0]+'!');afterAuth()}catch(er){handleErr(er);b.disabled=false}};
+}
+function afterAuth(){const j=S.afterLogin;S.afterLogin=null;if(j){go('lowongan');setTimeout(()=>openJob(j),300)}else go('lamaran')}
+function viewRegister(){
+  app(`<section class="band"><div class="narrow card"><h2>Buat akun pelamar</h2><p class="muted small">Sudah punya akun? <a href="#masuk">Masuk</a>.</p>
+  <form id="f" novalidate><div class="field"><label for="nm" class="req">Nama lengkap sesuai KTP</label><input id="nm" autocomplete="name" required></div>
+  <div class="field"><label for="em" class="req">Email</label><input id="em" type="email" autocomplete="email" required></div>
+  <div class="field"><label for="nik" class="req">NIK (16 digit)</label><input id="nik" inputmode="numeric" maxlength="16" required><div class="hint">Satu NIK hanya bisa dipakai untuk satu akun.</div></div>
+  <div class="field"><label for="pw" class="req">Password</label><input id="pw" type="password" autocomplete="new-password" minlength="8" required><div class="hint">Minimal 8 karakter.</div></div>
+  <div class="err" id="er"></div><button>Daftar</button></form></div></section>`);
+  $('#nik').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,16)};
+  $('#f').onsubmit=async e=>{e.preventDefault();const er=$('#er'),nm=$('#nm').value.trim(),em=$('#em').value.trim(),nik=$('#nik').value,pw=$('#pw').value;
+    er.textContent=!nm?'Nama wajib diisi.':!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)?'Format email belum benar.':!/^\d{16}$/.test(nik)?'NIK harus 16 digit angka.':pw.length<8?'Password minimal 8 karakter.':'';
+    if(er.textContent)return;const b=e.submitter;b.disabled=true;
+    try{const r=await api('auth.register',{nama:nm,email:em,nik,password:pw});setSession(r);S.afterLogin=null;await loadMe();toast('Akun jadi! Yuk lengkapi profil kamu.');go('profil')}catch(x){handleErr(x);b.disabled=false}};
+}
+function viewForgot(){
+  app(`<section class="band"><div class="narrow card"><h2>Lupa password</h2><p class="muted small">Kami kirim kode 6 digit ke email kamu. Kodenya berlaku 15 menit.</p>
+  <form id="f1"><div class="field"><label for="em" class="req">Email terdaftar</label><input id="em" type="email" required></div><button>Kirim kode</button></form>
+  <form id="f2" class="hide" style="margin-top:18px"><p id="demoCode" class="small"></p><div class="field"><label for="cd" class="req">Kode dari email</label><input id="cd" inputmode="numeric" required></div>
+  <div class="field"><label for="pw" class="req">Password baru</label><input id="pw" type="password" minlength="8" required></div><button>Simpan password baru</button></form></div></section>`);
+  $('#f1').onsubmit=async e=>{e.preventDefault();try{const r=await api('auth.forgot',{email:$('#em').value});$('#f2').classList.remove('hide');toast('Kalau email terdaftar, kodenya sudah dikirim.');if(r.demoCode)$('#demoCode').textContent='Mode demo, kode kamu: '+r.demoCode}catch(x){handleErr(x)}};
+  $('#f2').onsubmit=async e=>{e.preventDefault();if($('#pw').value.length<8)return toast('Password minimal 8 karakter.');try{await api('auth.reset',{email:$('#em').value,code:$('#cd').value,password:$('#pw').value});toast('Password diganti. Silakan masuk.');go('masuk')}catch(x){handleErr(x)}};
+}
+function viewAdminLogin(){
+  app(`<section class="band"><div class="narrow card"><h2>Masuk admin</h2><p class="muted small">Khusus tim HR / rekrutmen.${DEMO?' Akun demo: admin@portal.test / admin123':''}</p>
+  <form id="f"><div class="field"><label for="em" class="req">Email</label><input id="em" type="email" autocomplete="username" required></div>
+  <div class="field"><label for="pw" class="req">Password</label><input id="pw" type="password" autocomplete="current-password" required></div><button>Masuk</button></form></div></section>`);
+  $('#f').onsubmit=async e=>{e.preventDefault();try{setSession(await api('admin.login',{email:$('#em').value,password:$('#pw').value}));go('admin')}catch(x){handleErr(x)}};
+}
+
+/* ============ PROFIL ============ */
+async function viewProfile(){
+  const{user:u,exps}=await loadMe();
+  const m=missing(u);
+  app(`<section class="band"><div class="mid"><h2>Profil saya</h2><p class="muted">Data ini dipakai untuk semua lamaran kamu. Bisa diperbarui kapan saja.</p>
+  ${m.length?`<div class="agree small" style="background:var(--amber-bg);color:var(--amber)">Masih perlu dilengkapi sebelum melamar: ${esc(m.join(', '))}.</div>`:''}
+  <form id="f" class="card" novalidate>
+  <h3>Foto &amp; CV</h3><div class="row" style="margin-bottom:16px;align-items:flex-start">
+   <img id="av" class="avatar" alt="Foto profil" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' fill='%23eafaf2'/%3E%3Ccircle cx='48' cy='38' r='16' fill='%2300a862'/%3E%3Cpath d='M18 86c4-18 18-26 30-26s26 8 30 26' fill='%2300a862'/%3E%3C/svg%3E">
+   <div style="flex:1;min-width:220px"><div class="field"><label for="foto" class="req">Foto profil</label><input type="file" id="foto" accept="image/jpeg,image/png"><div class="hint">JPG atau PNG, maksimal 2 MB.</div></div>
+   <div class="field"><label for="cv" class="req">File CV</label><input type="file" id="cv" accept="application/pdf"><div class="hint" id="cvInfo">PDF, maksimal 5 MB.${u.URL_CV?' CV sudah terunggah. Pilih file baru untuk mengganti.':''}</div></div></div></div>
+  <h3>Data diri</h3><div class="grid2">
+   <div class="field"><label class="req" for="Nama_Lengkap">Nama lengkap sesuai KTP</label><input id="Nama_Lengkap"></div>
+   <div class="field"><label for="nikro">NIK</label><input id="nikro" value="${esc(u.NIK)}" disabled><div class="hint">NIK tidak bisa diubah. Hubungi tim rekrutmen kalau ada salah ketik.</div></div>
+   <div class="field"><label class="req" for="Tempat_Lahir">Tempat lahir</label><input id="Tempat_Lahir"></div>
+   <div class="field"><label class="req" for="Tgl_Lahir">Tanggal lahir</label><input id="Tgl_Lahir" type="date"></div>
+   <div class="field"><label class="req" for="Jenis_Kelamin">Jenis kelamin</label><select id="Jenis_Kelamin"><option value="">Pilih</option><option>Laki-laki</option><option>Perempuan</option></select></div>
+   <div class="field"><label class="req" for="No_WA">Nomor WhatsApp aktif</label><input id="No_WA" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
+   <div class="field"><label class="req" for="Pendidikan">Pendidikan terakhir</label><select id="Pendidikan"><option value="">Pilih</option>${EDU.map(e=>`<option>${e}</option>`).join('')}</select></div>
+   <div class="field"><label class="req" for="Ekspektasi_Gaji">Ekspektasi gaji per bulan (Rp)</label><input id="Ekspektasi_Gaji" inputmode="numeric" placeholder="contoh: 6000000"></div></div>
+  <div class="field"><label class="req" for="Alamat">Alamat domisili</label><textarea id="Alamat" style="min-height:70px"></textarea></div>
+  <div class="field"><label for="Simpan_Data">Penyimpanan data untuk lowongan lain</label><select id="Simpan_Data"><option value="">Belum memilih (dipilih saat melamar)</option><option value="Ya">Boleh disimpan, saya bersedia dihubungi untuk lowongan lain</option><option value="Tidak">Hanya untuk lowongan yang saya lamar</option></select><div class="hint">Sesuai bagian 3 surat persetujuan data pribadi. Bisa diubah kapan saja.</div></div>
+  <div class="row"><h3 style="margin:0">Pengalaman kerja</h3><button type="button" class="ghost right" id="addExp">+ Tambah pengalaman</button></div>
+  <p class="small muted">Boleh dikosongkan kalau belum punya pengalaman kerja.</p><div id="exps"></div>
+  <div class="err" id="er"></div><div class="row" style="margin-top:8px"><button id="saveBtn">Simpan profil</button><a class="right small" href="#kesehatan">Lanjut ke screening kesehatan</a></div></form></div></section>`);
+  for(const k of['Nama_Lengkap','Tempat_Lahir','Tgl_Lahir','Jenis_Kelamin','No_WA','Pendidikan','Ekspektasi_Gaji','Alamat','Simpan_Data'])$('#'+k).value=u[k]??'';
+  if(u.URL_Foto)api('me.file',{kind:'foto'}).then(f=>{if(f)$('#av').src=b64ToUrl(f.data,f.mime)}).catch(()=>{});
+  $('#Ekspektasi_Gaji').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'')};
+  $('#No_WA').oninput=e=>{e.target.value=e.target.value.replace(/[^\d+]/g,'')};
+  const list=exps.map(e=>({...e}));
+  const drawExp=()=>{$('#exps').innerHTML=list.map((e,i)=>`<div class="exp" data-i="${i}"><div class="grid2">
+    <div class="field"><label class="req">Nama perusahaan</label><input data-k="Nama_Perusahaan" value="${esc(e.Nama_Perusahaan)}"></div>
+    <div class="field"><label class="req">Jabatan</label><input data-k="Jabatan" value="${esc(e.Jabatan)}"></div>
+    <div class="field"><label class="req">Tahun mulai</label><input data-k="Tahun_Mulai" inputmode="numeric" maxlength="4" value="${esc(e.Tahun_Mulai)}"></div>
+    <div class="field"><label>Tahun selesai</label><input data-k="Tahun_Selesai" placeholder="Kosongkan jika masih bekerja" value="${esc(e.Tahun_Selesai)}"></div></div>
+    <div class="field"><label>Uraian tugas &amp; tanggung jawab</label><textarea data-k="Uraian_Tugas">${esc(e.Uraian_Tugas)}</textarea></div>
+    <button type="button" class="ghost small" data-del="${i}">Hapus pengalaman ini</button></div>`).join('')||'<div class="empty small">Belum ada pengalaman ditambahkan.</div>'};
+  drawExp();
+  $('#exps').oninput=e=>{const box=e.target.closest('.exp'),k=e.target.dataset.k;if(box&&k)list[box.dataset.i][k]=e.target.value};
+  $('#exps').onclick=e=>{const d=e.target.closest('[data-del]');if(d){list.splice(+d.dataset.del,1);drawExp()}};
+  $('#addExp').onclick=()=>{list.push({Nama_Perusahaan:'',Jabatan:'',Tahun_Mulai:'',Tahun_Selesai:'',Uraian_Tugas:''});drawExp();$('#exps .exp:last-child input').focus()};
+  const up=async(inp,kind,max,types)=>{const f=inp.files[0];if(!f)return true;
+    if(!types.includes(f.type)){toast(kind==='foto'?'Foto harus JPG atau PNG.':'CV harus berformat PDF.');return false}
+    if(f.size>max*1048576){toast(`Ukuran ${kind==='foto'?'foto':'CV'} maksimal ${max} MB.`);return false}
+    await api('me.upload',{kind,name:f.name,mime:f.type,data:await fileToB64(f)});return true};
+  $('#foto').onchange=e=>{const f=e.target.files[0];if(f&&f.type.startsWith('image/'))$('#av').src=URL.createObjectURL(f)};
+  $('#f').onsubmit=async e=>{e.preventDefault();const b=$('#saveBtn');
+    const bad=list.findIndex(x=>!x.Nama_Perusahaan.trim()||!x.Jabatan.trim()||!/^\d{4}$/.test(String(x.Tahun_Mulai).trim()));
+    if(bad>=0){$('#er').textContent=`Pengalaman ke-${bad+1}: isi nama perusahaan, jabatan, dan tahun mulai (4 angka).`;return}
+    const wa=$('#No_WA').value;if(wa&&!/^(\+62|62|0)8\d{7,12}$/.test(wa)){$('#er').textContent='Nomor WhatsApp belum valid, contoh 081234567890.';return}
+    $('#er').textContent='';b.disabled=true;b.textContent='Menyimpan…';
+    try{
+      if(!await up($('#foto'),'foto',2,['image/jpeg','image/png']))throw 0;
+      if(!await up($('#cv'),'cv',5,['application/pdf']))throw 0;
+      const p={};for(const k of['Nama_Lengkap','Tempat_Lahir','Tgl_Lahir','Jenis_Kelamin','No_WA','Pendidikan','Ekspektasi_Gaji','Alamat','Simpan_Data'])p[k]=$('#'+k).value;
+      await api('me.saveProfile',{profile:p,exps:list});await loadMe();
+      const left=missing(S.me.user);toast(left.length?'Tersimpan. Masih kurang: '+left.join(', '):'Profil tersimpan dan sudah lengkap.',5000);viewProfile();
+    }catch(x){if(x)handleErr(x);b.disabled=false;b.textContent='Simpan profil'}};
+}
+
+/* ============ SCREENING KESEHATAN ============ */
+async function viewHealth(){
+  const{health:h}=await loadMe();
+  app(`<section class="band"><div class="mid"><h2>Screening kesehatan</h2><p class="muted">Kuesioner singkat ini wajib diisi sekali sebelum melamar, dan bisa diperbarui kapan saja. Jawab dengan jujur ya, jawaban "Ya" tidak otomatis menggugurkan lamaran.</p>
+  <form id="f" class="card">${HQ.map((q,i)=>`<div class="q"><label>${i+1}. ${q.t}</label><div class="yn"><label><input type="radio" name="${q.k}" value="Ya"> Ya</label><label><input type="radio" name="${q.k}" value="Tidak"> Tidak</label></div>
+   ${q.d?`<div class="field hide" id="d_${q.k}" style="margin:10px 0 0"><label for="${q.d}" class="req">Keterangan</label><textarea id="${q.d}" placeholder="${q.ph}" style="min-height:70px"></textarea></div>`:''}</div>`).join('')}
+   <div class="q"><label for="Kondisi_Khusus">5. Kondisi khusus (kalau ada)</label><textarea id="Kondisi_Khusus" placeholder="Misalnya buta warna, alergi berat, atau sedang hamil. Kosongkan jika tidak ada." style="min-height:70px"></textarea></div>
+   <div class="err" id="er"></div><div class="row" style="margin-top:14px"><button>Simpan screening</button>${h?`<span class="small muted">Terakhir diperbarui ${esc(fmtDT(h.Updated_At))}</span>`:''}</div></form></div></section>`);
+  const sync=()=>{for(const q of HQ)if(q.d){const v=($(`input[name="${q.k}"]:checked`)||{}).value;$('#d_'+q.k).classList.toggle('hide',v!=='Ya')}};
+  if(h){for(const q of HQ){const r=$(`input[name="${q.k}"][value="${h[q.k]}"]`);if(r)r.checked=true;if(q.d)$('#'+q.d).value=h[q.d]||''}$('#Kondisi_Khusus').value=h.Kondisi_Khusus||''}
+  sync();$('#f').onchange=sync;
+  $('#f').onsubmit=async e=>{e.preventDefault();const d={};
+    for(const q of HQ){const v=($(`input[name="${q.k}"]:checked`)||{}).value;if(!v){$('#er').textContent='Semua pertanyaan Ya/Tidak perlu dijawab.';return}d[q.k]=v;if(q.d){d[q.d]=$('#'+q.d).value.trim();if(v==='Ya'&&!d[q.d]){$('#er').textContent='Tambahkan keterangan untuk jawaban "Ya".';return}}}
+    d.Kondisi_Khusus=$('#Kondisi_Khusus').value;$('#er').textContent='';
+    try{await api('me.saveHealth',d);toast('Screening kesehatan tersimpan.');go('lamaran')}catch(x){handleErr(x)}};
+}
+
+/* ============ LAMARAN SAYA ============ */
+let pollT=null;const stopPoll=()=>{clearInterval(pollT);pollT=null};
+function railHTML(a){
+  const hist=a.Riwayat||[];const reached=new Set(hist.map(h=>h.s));reached.add(a.Status_Tahapan);
+  const rej=a.Status_Tahapan==='Rejected';const lastOk=rej?[...hist].reverse().find(h=>h.s!=='Rejected'):null;
+  const failIdx=rej?Math.max(0,FLOW.indexOf(lastOk?lastOk.s:'Applied')):-1;
+  const cur=FLOW.indexOf(a.Status_Tahapan);
+  const steps=FLOW.map((k,i)=>{let c='';if(rej){c=i<failIdx?'done':i===failIdx?'fail':''}else{c=i<cur?'done':i===cur?(k==='Hired'?'done':'now'):''}
+    return`<div class="step ${c}"><i></i>${esc(stageOf(k).c)}${rej&&i===failIdx?'<br>Tidak lolos':''}</div>`});
+  return`<div class="rail" style="--n:${FLOW.length}">${steps.join('')}</div>`;
+}
+async function viewMyApps(){
+  const me=await loadMe();if(!S.jobs.length)S.jobs=await api('jobs.list');
+  const m=missing(me.user);const todo=[];
+  if(m.length)todo.push(`<a href="#profil">Lengkapi profil</a> (${esc(m.join(', '))})`);if(!me.health)todo.push('<a href="#kesehatan">Isi screening kesehatan</a>');
+  const jobOf=id=>S.jobs.find(j=>j.Job_ID===id)||{Judul_Posisi:'(lowongan dihapus)'};
+  app(`<section class="band"><div class="mid"><div class="row"><h2 style="margin:0">Halo, ${esc(me.user.Nama_Lengkap.split(' ')[0])}</h2><a class="btn ghost right" href="#lowongan">Cari lowongan</a></div>
+  ${todo.length?`<div class="agree small" style="background:var(--amber-bg);color:var(--amber);display:block">Sebelum melamar: ${todo.join(' · ')}</div>`:'<p class="muted">Profil dan screening kesehatan kamu sudah lengkap. Siap melamar.</p>'}
+  <h3 style="margin-top:24px">Lamaran saya <span class="tiny muted" id="upd"></span></h3><div id="apps">${me.apps.length?[...me.apps].sort((a,b)=>new Date(b.Tgl_Apply)-new Date(a.Tgl_Apply)).map(a=>{const j=jobOf(a.Job_ID);const st=stageOf(a.Status_Tahapan);
+    return`<article class="card" style="margin-bottom:14px"><div class="row"><div><h3 style="margin:0">${esc(j.Judul_Posisi)}</h3><div class="meta"><span>${esc(j.Perusahaan||'')}</span><span>${a.Penempatan?'Penempatan: '+esc(a.Penempatan):'Pilihan kota: '+esc([a.Pref_Kota_1,a.Pref_Kota_2].filter(Boolean).join(', ')||'-')}</span><span>Dilamar ${esc(fmtDate(a.Tgl_Apply))}</span></div></div>
+    <span class="chip right ${a.Status_Akhir==='Gagal'?'red':a.Status_Akhir==='Lolos'?'':'gray'}">${esc(st.c)}</span></div>${railHTML(a)}
+    <div class="row"><button class="linkbtn small" data-pdp="${esc(a.App_ID)}">Lihat bukti persetujuan PDP</button>${a.URL_PDF_PDP?`<span class="small muted">PDF juga dikirim ke email kamu.</span>`:''}</div></article>`}).join(''):'<div class="empty">Belum ada lamaran. <a href="#lowongan">Lihat lowongan yang dibuka</a>.</div>'}</div></div></section>`);
+  $('#apps').onclick=e=>{const b=e.target.closest('[data-pdp]');if(!b)return;const a=S.me.apps.find(x=>x.App_ID===b.dataset.pdp);showPdp(S.me.user,jobOf(a.Job_ID),a)};
+  stopPoll();const sig=JSON.stringify(me.apps.map(a=>[a.App_ID,a.Status_Tahapan]));
+  pollT=setInterval(async()=>{if(location.hash!=='#lamaran'){stopPoll();return}try{const n=await api('me.get');if(JSON.stringify(n.apps.map(a=>[a.App_ID,a.Status_Tahapan]))!==sig){toast('Ada pembaruan status lamaran.');viewMyApps()}else $('#upd').textContent='· dicek '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}catch(e){}},DEMO?5000:30000);
+}
+function showPdp(u,j,a){
+  const sig={qrImg:a.QR_Img||makeQR(a.QR_Payload||''),timestamp:a.Tgl_Apply,docId:a.Doc_ID||String(a.QR_Payload||'').split(' | ')[3]||'-'};
+  modal(`<div class="head"><h2>Bukti persetujuan PDP</h2><button class="x" data-close aria-label="Tutup">✕</button></div>
+  <div class="letter print-area" style="max-height:none">${letterHTML(u,j,sig,a.Pilihan_Simpan)}</div>
+  <div class="row" style="margin-top:12px">${a.URL_PDF_PDP?`<a class="btn" href="${esc(a.URL_PDF_PDP)}" target="_blank" rel="noopener">Buka PDF arsip</a>`:''}<button class="ghost" id="prBtn">Cetak / simpan PDF</button><span class="tiny muted">Isi QR: ${esc(a.QR_Payload)}</span></div>`);
+  $('#prBtn').onclick=()=>{try{window.print()}catch(e){toast('Browser ini tidak mengizinkan cetak dari halaman ini.')}};
+}
+
+/* ============ ADMIN ============ */
+async function loadAdmin(){S.admin=await api('admin.data');return S.admin}
+async function viewAdmin(){
+  await loadAdmin();
+  app(`<section class="band"><div class="wrap admin"><nav class="side" id="side">
+   ${[['dashboard','Dashboard'],['kandidat','Kandidat'],['lowongan','Kelola lowongan']].map(([k,t])=>`<a href="#admin" data-tab="${k}" class="${S.adminTab===k?'on':''}">${t}</a>`).join('')}
+   <button class="ghost small" id="refresh" style="margin-top:8px">Muat ulang data</button></nav><div id="pane"></div></div></section>`);
+  $('#side').onclick=e=>{const t=e.target.closest('[data-tab]');if(t){e.preventDefault();S.adminTab=t.dataset.tab;S.sel.clear();viewAdmin()}};
+  $('#refresh').onclick=()=>viewAdmin().then(()=>toast('Data diperbarui.'));
+  ({dashboard:adminDash,kandidat:adminCands,lowongan:adminJobs})[S.adminTab]();
+}
+const appRows=()=>{const A=S.admin;const U=Object.fromEntries(A.users.map(u=>[u.User_ID,u])),J=Object.fromEntries(A.jobs.map(j=>[j.Job_ID,j])),H=Object.fromEntries(A.health.map(h=>[h.User_ID,h]));
+  return A.apps.map(a=>({a,u:U[a.User_ID]||{},j:J[a.Job_ID]||{Judul_Posisi:'(dihapus)'},h:H[a.User_ID]}))};
+function barsHTML(rows){const max=Math.max(1,...rows.map(r=>r[1]));return`<div class="bars">${rows.map(([l,v,click])=>`<div class="bar"><span title="${esc(l)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${click?`<button class="linkbtn" ${click}>${esc(l)}</button>`:esc(l)}</span><div class="t"><div style="width:${v/max*100}%"></div></div><span class="v">${v}</span></div>`).join('')}</div>`}
+function adminDash(){
+  const A=S.admin,rows=appRows(),now=new Date();
+  const open=A.jobs.filter(j=>jobState(j)==='Open').length,today=rows.filter(r=>sameDay(r.a.Tgl_Apply,now)).length,flag=rows.filter(r=>healthFlag(r.h)).length;
+  const byStage=STAGES.map(s=>[s.a,rows.filter(r=>r.a.Status_Tahapan===s.k).length,`data-fs="${s.k}"`]);
+  const byJob=A.jobs.map(j=>[j.Judul_Posisi,rows.filter(r=>r.a.Job_ID===j.Job_ID).length,`data-fj="${esc(j.Job_ID)}"`]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+  $('#pane').innerHTML=`<h2>Ringkasan rekrutmen</h2><div class="kpis">
+   <div class="card kpi"><b>${open}</b><span>Lowongan aktif</span></div><div class="card kpi"><b>${rows.length}</b><span>Total lamaran masuk</span></div>
+   <div class="card kpi"><b>${today}</b><span>Lamaran baru hari ini</span></div><div class="card kpi"><b>${flag}</b><span>Ada catatan kesehatan</span></div></div>
+   <div class="grid2" style="margin-top:18px;gap:18px"><div class="card"><h3>Kandidat per tahapan</h3>${barsHTML(byStage)}</div>
+   <div class="card"><h3>Lamaran per posisi</h3>${byJob.length?barsHTML(byJob):'<p class="muted">Belum ada lamaran.</p>'}</div></div>
+   <p class="small muted">Klik nama tahapan atau posisi untuk langsung membuka daftar kandidatnya.</p>`;
+  $('#pane').onclick=e=>{const s=e.target.closest('[data-fs]'),j=e.target.closest('[data-fj]');if(!s&&!j)return;S.af={q:'',job:j?j.dataset.fj:'',edu:'',stage:s?s.dataset.fs:'',flag:''};S.adminTab='kandidat';viewAdmin()};
+}
+function adminCands(){
+  const A=S.admin,f=S.af;
+  $('#pane').innerHTML=`<div class="row"><h2 style="margin:0">Kandidat</h2><span class="muted" id="cnt"></span></div>
+  <div class="filters" style="margin-top:12px"><input id="aq" placeholder="Cari nama, NIK, email" value="${esc(f.q)}" aria-label="Cari kandidat">
+   <select id="aj" aria-label="Posisi"><option value="">Semua posisi</option>${A.jobs.map(j=>`<option value="${esc(j.Job_ID)}">${esc(j.Judul_Posisi)}</option>`).join('')}</select>
+   <select id="ae" aria-label="Pendidikan"><option value="">Semua pendidikan</option>${EDU.map(e=>`<option>${e}</option>`).join('')}</select>
+   <select id="as" aria-label="Status"><option value="">Semua tahapan</option>${STAGES.map(s=>`<option value="${s.k}">${esc(s.a)}</option>`).join('')}</select>
+   <select id="af" aria-label="Kesehatan"><option value="">Semua kesehatan</option><option value="Y">Ada jawaban Ya</option><option value="N">Tanpa catatan</option></select></div>
+  <div class="scroll"><table class="stack"><thead><tr><th><input type="checkbox" id="all" aria-label="Pilih semua" style="width:18px;min-height:18px;height:18px"></th><th>Nama</th><th>Posisi</th><th>Pendidikan</th><th>Tahapan</th><th>Kesehatan</th><th>Tgl lamar</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="bulk row" id="bulk"><span id="selN" class="small"></span><select id="bs" style="width:auto;flex:1;min-width:200px" aria-label="Pindahkan ke tahapan">${STAGES.map(s=>`<option value="${s.k}">${esc(s.a)}</option>`).join('')}</select>
+   <input id="bn" placeholder="Catatan internal (opsional)" style="flex:2;min-width:200px" aria-label="Catatan internal"><button id="bgo">Ubah status terpilih</button></div>`;
+  $('#aj').value=f.job;$('#ae').value=f.edu;$('#as').value=f.stage;$('#af').value=f.flag;
+  let shown=[];
+  const draw=()=>{const q=f.q.toLowerCase();
+    shown=appRows().filter(r=>(!q||[r.u.Nama_Lengkap,r.u.NIK,r.u.Email].join(' ').toLowerCase().includes(q))&&(!f.job||r.a.Job_ID===f.job)&&(!f.edu||r.u.Pendidikan===f.edu)&&(!f.stage||r.a.Status_Tahapan===f.stage)&&(!f.flag||(f.flag==='Y')===healthFlag(r.h)))
+      .sort((a,b)=>new Date(b.a.Tgl_Apply)-new Date(a.a.Tgl_Apply));
+    $('#cnt').textContent=shown.length+' lamaran';
+    $('#tb').innerHTML=shown.map(r=>`<tr class="${healthFlag(r.h)?'flag':''}"><td><input type="checkbox" data-sel="${esc(r.a.App_ID)}" ${S.sel.has(r.a.App_ID)?'checked':''} aria-label="Pilih" style="width:18px;min-height:18px;height:18px"></td>
+     <td><b>${esc(r.u.Nama_Lengkap)}</b><div class="tiny muted">${esc(r.u.Email)}</div></td><td>${esc(r.j.Judul_Posisi)}<div class="tiny muted">${r.a.Penempatan?'Penempatan: '+esc(r.a.Penempatan):'Pilih: '+esc([r.a.Pref_Kota_1,r.a.Pref_Kota_2].filter(Boolean).join(', ')||'-')}</div></td><td>${esc(r.u.Pendidikan||'-')}</td>
+     <td><span class="chip ${r.a.Status_Tahapan==='Rejected'?'red':r.a.Status_Tahapan==='Hired'?'':'gray'}">${esc(stageOf(r.a.Status_Tahapan).a)}</span></td>
+     <td>${!r.h?'<span class="muted">-</span>':healthFlag(r.h)?'<span class="chip red">Ada jawaban Ya</span>':'<span class="muted">Aman</span>'}</td><td style="white-space:nowrap">${esc(fmtDate(r.a.Tgl_Apply))}</td>
+     <td><button class="ghost small" data-open="${esc(r.u.User_ID)}">Detail</button></td></tr>`).join('')||'<tr><td colspan="8" class="muted">Tidak ada kandidat yang cocok dengan filter.</td></tr>';
+    $('#selN').textContent=S.sel.size?S.sel.size+' dipilih':'Pilih kandidat untuk ubah status massal';$('#bgo').disabled=!S.sel.size;
+    $('#all').checked=shown.length&&shown.every(r=>S.sel.has(r.a.App_ID));};
+  const bind=(id,k)=>{$(id).oninput=e=>{f[k]=e.target.value;draw()}};bind('#aq','q');bind('#aj','job');bind('#ae','edu');bind('#as','stage');bind('#af','flag');
+  $('#tb').onchange=e=>{const id=e.target.dataset.sel;if(!id)return;e.target.checked?S.sel.add(id):S.sel.delete(id);draw()};
+  $('#all').onchange=e=>{for(const r of shown)e.target.checked?S.sel.add(r.a.App_ID):S.sel.delete(r.a.App_ID);draw()};
+  $('#tb').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openCand(b.dataset.open,f.job)};
+  $('#bgo').onclick=async()=>{const n=S.sel.size,st=$('#bs').value;
+    confirmBox(`Ubah ${n} lamaran ke tahap "${stageOf(st).a}"?`,async()=>{try{await api('admin.updateStatus',{appIds:[...S.sel],stage:st,note:$('#bn').value});S.sel.clear();await loadAdmin();adminCands();toast(n+' lamaran diperbarui.')}catch(x){handleErr(x)}})};
+  draw();
+}
+async function openCand(userId,focusJob){
+  let d;try{d=await api('admin.candidate',{userId})}catch(e){return handleErr(e)}
+  const{user:u,exps,health:h,apps}=d;const J=Object.fromEntries(S.admin.jobs.map(j=>[j.Job_ID,j]));
+  const yn=(v,det)=>v==='Ya'?`<span class="ya">Ya</span>${det?' · '+esc(det):''}`:esc(v||'-');
+  modal(`<div class="head"><div style="flex:1"><h2>${esc(u.Nama_Lengkap)}</h2><div class="meta"><span>NIK ${esc(u.NIK)}</span><span>${esc(u.Email)}</span><span>WA ${esc(u.No_WA||'-')}</span></div></div><button class="x" data-close aria-label="Tutup">✕</button></div>
+  <div class="detail"><div>
+   <div class="row" style="margin-bottom:12px"><img id="cfoto" class="avatar" alt="Foto kandidat"><div class="small muted">Daftar ${esc(fmtDate(u.Created_At))}</div></div>
+   <dl class="kv"><dt>Tempat/tgl lahir</dt><dd>${esc(u.Tempat_Lahir||'-')}, ${esc(fmtDate(u.Tgl_Lahir))}</dd><dt>Jenis kelamin</dt><dd>${esc(u.Jenis_Kelamin||'-')}</dd><dt>Alamat</dt><dd>${esc(u.Alamat||'-')}</dd>
+   <dt>Pendidikan</dt><dd>${esc(u.Pendidikan||'-')}</dd><dt>Ekspektasi gaji</dt><dd>${esc(rupiah(u.Ekspektasi_Gaji))}</dd><dt>Lowongan lain</dt><dd>${u.Simpan_Data==='Ya'?'Bersedia dihubungi':u.Simpan_Data==='Tidak'?'Hanya lowongan yang dilamar':'-'}</dd></dl>
+   <h3 style="margin-top:18px">Pengalaman kerja</h3>${exps.length?exps.map(e=>`<div class="exp"><b>${esc(e.Jabatan)}</b> · ${esc(e.Nama_Perusahaan)}<div class="tiny muted">${esc(e.Tahun_Mulai)} – ${esc(e.Tahun_Selesai||'sekarang')}</div><div class="small" style="white-space:pre-line">${esc(e.Uraian_Tugas)}</div></div>`).join(''):'<p class="muted small">Belum ada pengalaman kerja.</p>'}
+   <h3 style="margin-top:18px">Screening kesehatan</h3>${h?`<dl class="kv"><dt>Sakit berat / rawat inap</dt><dd>${yn(h.Sakit_Berat,h.Detail_Sakit)}</dd><dt>Riwayat kecelakaan</dt><dd>${yn(h.Riwayat_Kecelakaan,h.Detail_Kecelakaan)}</dd><dt>Narkoba / alkohol</dt><dd>${yn(h.Narkoba_Alkohol)}</dd><dt>Obat rutin</dt><dd>${yn(h.Obat_Rutin,h.Detail_Obat)}</dd><dt>Kondisi khusus</dt><dd>${esc(h.Kondisi_Khusus||'-')}</dd></dl>`:'<p class="muted small">Belum diisi.</p>'}
+  </div><div><h3>CV</h3><div id="cvbox"><p class="muted small">${u.URL_CV?'Memuat CV…':'CV belum diunggah.'}</p></div></div></div>
+  <h3 style="margin-top:20px">Lamaran</h3>${apps.map(a=>{const j=J[a.Job_ID]||{Judul_Posisi:'(dihapus)'};const i=FLOW.indexOf(a.Status_Tahapan),nx=i>=0&&i<FLOW.length-1?FLOW[i+1]:null;const mcu=a.Status_Tahapan==='MCU';
+   return`<div class="card" style="margin-bottom:12px${a.Job_ID===focusJob?';border-color:var(--green)':''}"><div class="row"><b>${esc(j.Judul_Posisi)}</b><span class="chip ${a.Status_Tahapan==='Rejected'?'red':'gray'}">${esc(stageOf(a.Status_Tahapan).a)}</span><span class="small muted right">Dilamar ${esc(fmtDT(a.Tgl_Apply))}</span></div>
+   ${railHTML(a)}
+   <dl class="kv small" style="margin:10px 0"><dt>Preferensi kota</dt><dd>${esc([a.Pref_Kota_1,a.Pref_Kota_2].filter(Boolean).join(', ')||'-')}</dd><dt>Alasan</dt><dd>${esc(a.Alasan_Pref||'-')}${a.Ket_Alasan?' · '+esc(a.Ket_Alasan):''}</dd></dl>
+   <div class="row" style="margin:6px 0"><input list="kotaList" placeholder="Kota penempatan (diisi HR)" data-place="${esc(a.App_ID)}" value="${esc(a.Penempatan||'')}" style="flex:1;min-width:200px" aria-label="Kota penempatan"><button class="ghost" data-saveplace="${esc(a.App_ID)}">Simpan penempatan</button></div>
+   <div class="row small" style="margin:8px 0"><span>PDP: <b>${esc(a.Status_PDP)}</b></span><button class="linkbtn" data-pdp="${esc(a.App_ID)}">Lihat surat ber-QR</button>${a.URL_PDF_PDP?`<a href="${esc(a.URL_PDF_PDP)}" target="_blank" rel="noopener">PDF di Drive</a>`:''}</div>
+   ${a.Catatan_Admin?`<div class="small" style="white-space:pre-line;background:var(--mist);padding:10px;border-radius:8px"><b>Catatan internal</b>\n${esc(a.Catatan_Admin)}</div>`:''}
+   <div class="row" style="margin-top:10px"><input placeholder="Catatan internal (opsional, tidak dilihat kandidat)" data-note="${esc(a.App_ID)}" style="flex:1;min-width:220px">
+   ${nx&&a.Status_Tahapan!=='Rejected'?`<button data-st="${esc(a.App_ID)}" data-to="${nx}">${mcu?'Fit':'Lolos'}, lanjut ke ${esc(stageOf(nx).c)}</button><button class="danger" data-st="${esc(a.App_ID)}" data-to="Rejected">${mcu?'Unfit':'Tidak lolos'}</button>`:''}
+   <select data-any="${esc(a.App_ID)}" style="width:auto" aria-label="Pindah ke tahap lain"><option value="">Pindah ke tahap…</option>${STAGES.map(s=>`<option value="${s.k}">${esc(s.a)}</option>`).join('')}</select></div></div>`}).join('')}`,true);
+  if(u.URL_Foto)api('admin.file',{id:u.URL_Foto}).then(f=>{if(f)$('#cfoto').src=b64ToUrl(f.data,f.mime)}).catch(()=>{});
+  if(u.URL_CV)api('admin.file',{id:u.URL_CV}).then(f=>{if(!f){$('#cvbox').innerHTML='<p class="muted small">File CV tidak ditemukan.</p>';return}const url=b64ToUrl(f.data,f.mime);
+    $('#cvbox').innerHTML=`<iframe class="cvframe" title="Pratinjau CV" src="${url}"></iframe><p class="small"><a href="${url}" target="_blank" rel="noopener">Buka CV di tab baru</a> · ${esc(f.name)}</p>`}).catch(e=>{$('#cvbox').textContent=e.message});
+  const upd=async(id,to)=>{const note=($(`[data-note="${id}"]`)||{}).value||'';try{await api('admin.updateStatus',{appIds:[id],stage:to,note});await loadAdmin();toast('Status diperbarui ke '+stageOf(to).a);openCand(userId,focusJob);if(S.adminTab!=='lowongan')({dashboard:adminDash,kandidat:adminCands})[S.adminTab]()}catch(x){handleErr(x)}};
+  const box=$('#modal');
+  box.onclick=e=>{if(e.target.matches('[data-close]')||e.target.classList.contains('modal')){closeModal();return}
+    const b=e.target.closest('[data-st]');if(b){upd(b.dataset.st,b.dataset.to);return}
+    const sp=e.target.closest('[data-saveplace]');if(sp){const id=sp.dataset.saveplace;api('admin.setPlacement',{appId:id,kota:$(`[data-place="${id}"]`).value}).then(async()=>{await loadAdmin();toast('Penempatan disimpan.');if(S.adminTab==='kandidat')adminCands()}).catch(handleErr);return}
+    const p=e.target.closest('[data-pdp]');if(p){const a=apps.find(x=>x.App_ID===p.dataset.pdp);showPdp(u,J[a.Job_ID],a)}};
+  box.onchange=e=>{const s=e.target.closest('[data-any]');if(s&&s.value)upd(s.dataset.any,s.value)};
+}
+function adminJobs(){
+  const A=S.admin;const cnt=id=>A.apps.filter(a=>a.Job_ID===id).length;
+  const deps=[...new Set(A.jobs.map(j=>j.Departemen||'Tanpa departemen'))];
+  $('#pane').innerHTML=`<div class="row"><h2 style="margin:0">Kelola lowongan</h2><button class="right" id="newJob">+ Posisi baru</button></div>
+  <p class="small muted">Tambah posisi di departemen yang sudah ada lewat tombol di tiap departemen, atau buat departemen baru lewat "+ Posisi baru". Status buka/tutup otomatis mengikuti tanggal.</p>
+  <input id="jq" placeholder="Cari posisi" aria-label="Cari posisi" value="${esc(S.jq||'')}" style="max-width:360px;margin-bottom:12px">
+  <div id="jlist"></div>`;
+  const draw=()=>{const q=(S.jq||'').toLowerCase();
+    $('#jlist').innerHTML=deps.map(d=>{const list=A.jobs.filter(j=>(j.Departemen||'Tanpa departemen')===d&&(!q||j.Judul_Posisi.toLowerCase().includes(q)));if(q&&!list.length)return'';
+      return`<section class="card" style="margin-bottom:16px;padding:14px"><div class="row"><h3 style="margin:0">${esc(d)}</h3><span class="muted small">${list.length} posisi</span><button class="ghost small right" data-add="${esc(d)}">+ Tambah posisi di ${esc(d)}</button></div>
+      <div class="scroll"><table class="stack"><thead><tr><th>Posisi</th><th>Lokasi</th><th>Tutup</th><th>Status</th><th class="num">Pelamar</th><th></th></tr></thead><tbody>
+      ${list.map(j=>`<tr><td><b>${esc(j.Judul_Posisi)}</b><div class="tiny muted">${esc(j.Perusahaan)} · ${j.Tipe==='Umum'?'Lowongan umum':'Internal'}</div></td><td>${esc(lok(j))}</td>
+       <td style="white-space:nowrap">${esc(fmtDT(j.Batas_Waktu_Tutup))}</td><td>${stateChip(j)}</td><td class="num">${cnt(j.Job_ID)}</td>
+       <td><div class="row" style="flex-wrap:nowrap"><button class="ghost small" data-edit="${esc(j.Job_ID)}">Edit</button><button class="ghost small" data-copy="${esc(j.Job_ID)}">Salin</button><button class="ghost small" data-del="${esc(j.Job_ID)}">Hapus</button></div></td></tr>`).join('')}</tbody></table></div></section>`}).join('')||'<div class="empty">Belum ada posisi.</div>'};
+  draw();$('#jq').oninput=e=>{S.jq=e.target.value;draw()};
+  $('#newJob').onclick=()=>jobForm(null);
+  $('#jlist').onclick=e=>{const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]'),ad=e.target.closest('[data-add]'),cp=e.target.closest('[data-copy]');
+    if(ed)jobForm(A.jobs.find(j=>j.Job_ID===ed.dataset.edit));
+    if(ad)jobForm(null,{Departemen:ad.dataset.add==='Tanpa departemen'?'':ad.dataset.add});
+    if(cp){const o=A.jobs.find(j=>j.Job_ID===cp.dataset.copy);const{Job_ID,Status_Job,...rest}=o;jobForm(null,{...rest,Judul_Posisi:o.Judul_Posisi+' (salinan)',Tgl_Buka:new Date().toISOString(),Batas_Waktu_Tutup:new Date(Date.now()+30*864e5).toISOString()})}
+    if(dl){const j=A.jobs.find(x=>x.Job_ID===dl.dataset.del);confirmBox(`Hapus posisi "${j.Judul_Posisi}"?`,async()=>{try{await api('admin.deleteJob',{jobId:j.Job_ID});await loadAdmin();adminJobs();toast('Posisi dihapus.')}catch(x){handleErr(x)}})}};
+}
+function jobForm(j,preset){
+  const d=new Date(),n=j||{...{Judul_Posisi:'',Perusahaan:CONFIG.NAMA_PERUSAHAAN,Tipe:'Internal',Departemen:'',Lokasi:'',Deskripsi:'',Kualifikasi:'',Tgl_Buka:d.toISOString(),Batas_Waktu_Tutup:new Date(d.getTime()+30*864e5).toISOString()},...(preset||{})};
+  modal(`<div class="head"><h2>${j?'Edit posisi':'Posisi baru'}</h2><button class="x" data-close aria-label="Tutup">✕</button></div>
+  <form id="jf"><div class="grid2"><div class="field"><label class="req" for="Judul_Posisi">Judul posisi</label><input id="Judul_Posisi" required></div>
+   <div class="field"><label class="req" for="Tipe">Jenis lowongan</label><select id="Tipe"><option value="Internal">Perusahaan sendiri (internal)</option><option value="Umum">Lowongan umum / mitra</option></select></div>
+   <div class="field"><label class="req" for="Perusahaan">Nama perusahaan</label><input id="Perusahaan" required></div>
+   <div class="field"><label class="req" for="Departemen">Departemen</label><input id="Departemen" list="depList" required placeholder="Pilih atau ketik departemen baru"><datalist id="depList">${[...new Set(S.admin.jobs.map(x=>x.Departemen).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
+   <div class="field"><label for="Lokasi">Lokasi penempatan</label><input id="Lokasi" list="kotaList" placeholder="Kosongkan kalau penempatan diatur nanti"><div class="hint">Kosong = tampil "Penempatan diatur HR".</div></div><div></div>
+   <div class="field"><label class="req" for="Tgl_Buka">Tanggal &amp; jam buka</label><input id="Tgl_Buka" type="datetime-local" required></div>
+   <div class="field"><label class="req" for="Batas_Waktu_Tutup">Batas waktu tutup</label><input id="Batas_Waktu_Tutup" type="datetime-local" required></div></div>
+  <div class="field"><label class="req" for="Deskripsi">Deskripsi / tugas utama</label><textarea id="Deskripsi" required></textarea><div class="hint">Satu poin per baris.</div></div>
+  <div class="field"><label class="req" for="Kualifikasi">Persyaratan / kualifikasi</label><textarea id="Kualifikasi" required></textarea><div class="hint">Satu poin per baris.</div></div>
+  <div class="err" id="jer"></div><div class="row"><button>Simpan posisi</button><button type="button" class="ghost" data-close>Batal</button></div></form>`);
+  for(const k of['Judul_Posisi','Tipe','Perusahaan','Departemen','Lokasi','Deskripsi','Kualifikasi'])$('#'+k).value=n[k]||'';
+  $('#Tgl_Buka').value=toLocalInput(n.Tgl_Buka);$('#Batas_Waktu_Tutup').value=toLocalInput(n.Batas_Waktu_Tutup);
+  $('#Tipe').onchange=e=>{if(e.target.value==='Internal'&&!$('#Perusahaan').value)$('#Perusahaan').value=CONFIG.NAMA_PERUSAHAAN};
+  $('#jf').onsubmit=async e=>{e.preventDefault();const o={...(j||{})};
+    for(const k of['Judul_Posisi','Tipe','Perusahaan','Departemen','Lokasi','Deskripsi','Kualifikasi'])o[k]=$('#'+k).value.trim();
+    const b=new Date($('#Tgl_Buka').value),c=new Date($('#Batas_Waktu_Tutup').value);
+    if(isNaN(b)||isNaN(c)){$('#jer').textContent='Tanggal buka dan tutup wajib diisi.';return}
+    if(c<=b){$('#jer').textContent='Batas waktu tutup harus setelah tanggal buka.';return}
+    o.Tgl_Buka=b.toISOString();o.Batas_Waktu_Tutup=c.toISOString();
+    try{await api('admin.saveJob',{job:o});await loadAdmin();closeModal();adminJobs();toast('Posisi tersimpan.')}catch(x){handleErr(x)}};
+}
+
+/* ============ MODAL ============ */
+function modal(html,wide){const m=$('#modal');m.innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div class="box ${wide?'wide':''}">${html}</div></div>`;m.onclick=e=>{if(e.target.matches('[data-close]')||e.target.classList.contains('modal'))closeModal()};m.onchange=null;document.body.style.overflow='hidden'}
+function closeModal(){const m=$('#modal');m.innerHTML='';m.onclick=null;m.onchange=null;document.body.style.overflow=''}
+function confirmBox(msg,yes){const prev=$('#modal').innerHTML;const wrap=document.createElement('div');wrap.className='modal';wrap.style.zIndex=55;
+  wrap.innerHTML=`<div class="box" style="max-width:440px"><p>${esc(msg)}</p><div class="row"><button id="cy">Ya, lanjutkan</button><button class="ghost" id="cn">Batal</button></div></div>`;
+  document.body.appendChild(wrap);wrap.querySelector('#cn').onclick=()=>wrap.remove();wrap.querySelector('#cy').onclick=()=>{wrap.remove();yes()}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHTML)closeModal()});
+
+/* ============ START ============ */
+async function loadConfig(){if(DEMO)return;try{const c=await api('config.get');if(c&&c.PDP_HTML)CONFIG.PDP_HTML=c.PDP_HTML;if(c&&c.NAMA_PERUSAHAAN)CONFIG.NAMA_PERUSAHAAN=c.NAMA_PERUSAHAAN}catch(e){}}
+document.title=CONFIG.NAMA_PORTAL;$('#brandName').textContent=CONFIG.NAMA_PORTAL;$('#footName').textContent=CONFIG.NAMA_PORTAL;$('#yr').textContent=new Date().getFullYear();
+if(DEMO)$('#demoBar').classList.remove('hide');
+$('#kotaList').innerHTML=KOTA.map(k=>`<option value="${k}">`).join('');
+window.addEventListener('hashchange',render);
+(async()=>{await loadConfig();if(session&&session.role==='user'){try{await loadMe()}catch(e){setSession(null)}}render()})();
+}
+</script>
+</body>
+</html>

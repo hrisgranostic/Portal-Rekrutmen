@@ -11,12 +11,12 @@
 /* VOICE: tenang, jelas, ramah buat pelamar; rapi dan padat buat HR.
    IDEA: papan lowongan + map lamaran; tiap lamaran berjalan di rel tahapan seleksi.
    PICTURE: daftar lowongan itu sendiri di layar pertama; rel tahapan di dashboard pelamar.
-   COLOUR and TYPE: putih, tinta #0b0b10, hijau sinyal #00a862 sebagai pita penuh, mist #eafaf2; Space Grotesk 500 + Inter.
+   COLOUR and TYPE: putih, tinta #0b0b10, hijau persia #00a693 sebagai pita penuh, mist #e6f6f3; Space Grotesk 500 + Inter.
    LAYOUT: pita hijau judul + pencarian, kartu lowongan di bawahnya; admin pakai sidebar tab + tabel. */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f2ec);--muted:light-dark(#5b6168,#9fb2a8);
---line:light-dark(#e3e7ea,#1e3329);--card:light-dark(#ffffff,#0c1c15);--mist:light-dark(#eafaf2,#0f2a1e);
---green:#00a862;--green-d:light-dark(#00804b,#3fd394);--on-green:#ffffff;--red:light-dark(#c62f37,#ff7b80);--red-bg:light-dark(#fdecec,#3a1416);
+--bg:light-dark(#ffffff,#061412);--ink:light-dark(#0b0b10,#e6f2f0);--muted:light-dark(#5b6168,#9cb3ae);
+--line:light-dark(#e3e7ea,#1c3430);--card:light-dark(#ffffff,#0b1d1a);--mist:light-dark(#e6f6f3,#0d2b27);
+--green:#00a693;--green-d:light-dark(#00796b,#3fd1bd);--on-green:#ffffff;--red:light-dark(#c62f37,#ff7b80);--red-bg:light-dark(#fdecec,#3a1416);
 --amber:light-dark(#9a5b00,#f0b54a);--amber-bg:light-dark(#fff4e0,#33260c);--shadow:0 1px 2px rgba(0,0,0,.06),0 6px 20px rgba(0,0,0,.06)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -41,7 +41,7 @@ nav.menu a.on{background:var(--mist);color:var(--green-d);font-weight:600}
 /* hero */
 .hero{background:var(--green);color:var(--on-green)}
 .hero h1{color:#fff;max-width:20ch}
-.hero p{max-width:60ch;margin:0 0 20px;color:#e7fff3}
+.hero p{max-width:60ch;margin:0 0 20px;color:#e6fbf8}
 .search{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;max-width:640px}
 .search input,.search select{background:#fff;color:#0b0b10;border:0}
 /* forms */
@@ -75,6 +75,12 @@ button[disabled]{background:var(--line);color:var(--muted);cursor:not-allowed;fi
 .chip.soon{background:var(--amber-bg);color:var(--amber)}
 .chip.red{background:var(--red-bg);color:var(--red)}
 .chip.gray{background:var(--line);color:var(--ink)}
+.cities{display:flex;flex-wrap:wrap;gap:8px}
+.city{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500;padding:8px 14px}
+.city.on{background:var(--mist);color:var(--green-d);border-color:var(--green);font-weight:600}
+.city small{font-weight:500;opacity:.8}
+.city[disabled]{background:var(--card);color:var(--muted);opacity:.55}
+.pmode{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .job .foot{margin-top:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .empty{text-align:center;padding:40px 16px;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
 /* tracker */
@@ -152,7 +158,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 <body>
 <div id="demoBar" class="demo-bar hide">Mode demo: data cuma tersimpan di browser ini. Isi API_URL di bagian KONFIGURASI untuk pakai Google Sheets.</div>
 <header class="top"><div class="wrap">
-  <a class="brand" href="#lowongan"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="8" width="28" height="20" rx="5" fill="#00a862"/><path d="M11 8V6a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v2" fill="none" stroke="#00a862" stroke-width="2.5"/><path d="M9 18l5 4 9-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="brandName">Portal Rekrutmen</span></a>
+  <a class="brand" href="#lowongan"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="8" width="28" height="20" rx="5" fill="#00a693"/><path d="M11 8V6a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v2" fill="none" stroke="#00a693" stroke-width="2.5"/><path d="M9 18l5 4 9-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="brandName">Portal Rekrutmen</span></a>
   <nav class="menu" id="menu"></nav>
 </div></header>
 <main id="app"><div class="band wrap muted">Memuat…</div></main>
@@ -2561,8 +2567,23 @@ const FLOW=STAGES.slice(0,7).map(s=>s.k);
 const stageOf=k=>STAGES.find(s=>s.k===k)||STAGES[0];
 const finalOf=k=>k==='Hired'?'Lolos':k==='Rejected'?'Gagal':'In Progress';
 const ALASAN=['Dekat dengan domisili','Dekat dengan keluarga / tempat tinggal orang tua','Pernah tinggal atau kuliah di kota ini','Siap ditempatkan di mana saja','Lainnya'];
-const KOTA=['Jakarta','Bogor','Depok','Tangerang','Bekasi','Bandung','Semarang','Yogyakarta','Surabaya','Malang','Denpasar','Medan','Palembang','Pekanbaru','Batam','Balikpapan','Samarinda','Makassar','Manado'];
-const lok=j=>j.Lokasi||'Penempatan fleksibel';
+const KOTA=['Jakarta','Bogor','Depok','Tangerang','Bekasi','Karawang','Serang','Cilegon','Bandung','Cirebon','Semarang','Surakarta','Yogyakarta','Surabaya','Malang','Denpasar','Mataram','Kupang','Medan','Padang','Pekanbaru','Batam','Jambi','Palembang','Bandar Lampung','Pontianak','Banjarmasin','Balikpapan','Samarinda','Makassar','Manado','Jayapura'];
+const MAX_KOTA=2;
+const kotaOf=j=>String(j&&j.Lokasi||'').split(',').map(x=>x.trim()).filter(Boolean);
+const normK=k=>String(k||'').trim().replace(/\s+/g,' ').toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
+/* Pemilih kota berbentuk tombol: klik untuk pilih/lepas. max=0 berarti tanpa batas. */
+function cityPicker(el,{options,selected=[],max=0,custom=true,onChange=()=>{}}){
+  let sel=[...selected],opts=[...new Set([...options,...sel])];
+  const draw=()=>{const full=max&&sel.length>=max;
+    el.innerHTML=`<div class="cities">${opts.map(k=>{const on=sel.includes(k);return`<button type="button" class="city ${on?'on':''}" aria-pressed="${on}" data-k="${esc(k)}" ${!on&&full?'disabled':''}>${on?'✓ ':''}${esc(k)}${on&&max?` <small>${sel.indexOf(k)===0?'pilihan 1':'pilihan 2'}</small>`:''}</button>`}).join('')}</div>
+    ${custom?`<div class="row" style="margin-top:8px"><input class="cityAdd" placeholder="Kota lain? Ketik di sini" aria-label="Tambah kota lain" style="flex:1;min-width:180px" ${full?'disabled':''}><button type="button" class="ghost cityAddBtn" ${full?'disabled':''}>Tambah</button></div>`:''}
+    <div class="hint">${max?`${sel.length} dari ${max} kota dipilih.${full?' Lepas salah satu kalau mau ganti.':''}`:sel.length?`${sel.length} kota dipilih.`:'Belum ada kota dipilih.'}</div>`};
+  const add=()=>{const i=el.querySelector('.cityAdd');const k=normK(i.value);if(!k)return;if(!opts.some(o=>o.toLowerCase()===k.toLowerCase()))opts.push(k);const ex=opts.find(o=>o.toLowerCase()===k.toLowerCase());if(!sel.includes(ex)&&!(max&&sel.length>=max))sel.push(ex);draw();onChange(sel);el.querySelector('.cityAdd')?.focus()};
+  el.onclick=e=>{const b=e.target.closest('.city');if(b){const k=b.dataset.k;sel=sel.includes(k)?sel.filter(x=>x!==k):(max&&sel.length>=max?sel:[...sel,k]);draw();onChange(sel);return}if(e.target.closest('.cityAddBtn'))add()};
+  el.onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('cityAdd')){e.preventDefault();add()}};
+  draw();return{get:()=>[...sel]};
+}
+const lok=j=>kotaOf(j).join(', ')||'Penempatan fleksibel';
 const EDU=['SD','SMP','SMA/SMK','D1','D2','D3','D4/S1','S2','S3'];
 const AGAMA=['Islam','Kristen Protestan','Katolik','Hindu','Buddha','Konghucu','Kepercayaan lainnya'];
 const NIKAH=['Belum menikah','Menikah','Cerai hidup','Cerai mati'];
@@ -2695,6 +2716,9 @@ const Local=(()=>{
       if(!d.agreed)err('Persetujuan PDP diperlukan sebelum lamaran dikirim.');
       if(!['Ya','Tidak'].includes(d.simpan))err('Pilih dulu opsi penyimpanan data di surat PDP.');
       const pf=d.pref||{};if(!String(pf.Pref_Kota_1||'').trim()||!ALASAN.includes(pf.Alasan_Pref)||(pf.Alasan_Pref==='Lainnya'&&!String(pf.Ket_Alasan||'').trim()))err('Lengkapi preferensi kota penempatan dan alasannya.');
+      {const ks=[pf.Pref_Kota_1,pf.Pref_Kota_2].map(k=>String(k||'').trim()).filter(Boolean),fx=kotaOf(j).map(k=>k.toLowerCase());
+       if(ks.length===2&&ks[0].toLowerCase()===ks[1].toLowerCase())err('Dua kota pilihan tidak boleh sama.');
+       if(fx.length&&ks.some(k=>!fx.includes(k.toLowerCase())))err('Kota pilihan harus dari kota yang dibuka untuk posisi ini.');}
       if(!x.health.some(h=>h.User_ID===u.User_ID))err('Screening kesehatan belum diisi.');
       if(x.apps.some(a=>a.User_ID===u.User_ID&&a.Job_ID===j.Job_ID))err('Kamu sudah melamar posisi ini.');
       const a={App_ID:rid('APP'),User_ID:u.User_ID,Job_ID:j.Job_ID,Tgl_Apply:d.timestamp,Status_Tahapan:'Applied',Status_Akhir:'In Progress',Status_PDP:'Agreed',QR_Payload:d.qrPayload,QR_Img:d.qrImg,Doc_ID:d.docId,Pilihan_Simpan:d.simpan,Pref_Kota_1:String(pf.Pref_Kota_1).trim(),Pref_Kota_2:String(pf.Pref_Kota_2||'').trim(),Alasan_Pref:pf.Alasan_Pref,Ket_Alasan:String(pf.Ket_Alasan||'').trim(),Penempatan:'',URL_PDF_PDP:'',Catatan_Admin:'',Riwayat:[{s:'Applied',at:d.timestamp}]};
@@ -2777,7 +2801,7 @@ function openJob(id){
   const j=S.jobs.find(x=>x.Job_ID===id);if(!j)return;const st=jobState(j);
   const applied=S.me&&S.me.apps.some(a=>a.Job_ID===id);
   modal(`<div class="head"><div style="flex:1"><div class="row" style="margin-bottom:8px">${stateChip(j)}</div><h2>${esc(j.Judul_Posisi)}</h2>
-  <div class="meta"><span>${esc(j.Perusahaan)}</span><span>${j.Lokasi?'Penempatan: '+esc(j.Lokasi):'Penempatan fleksibel, kamu bisa pilih kota saat melamar'}</span></div></div><button class="x" data-close aria-label="Tutup">✕</button></div>
+  <div class="meta"><span>${esc(j.Perusahaan)}</span><span>${kotaOf(j).length?'Kota penempatan: '+esc(kotaOf(j).join(', ')):'Penempatan fleksibel, kamu bisa pilih kota saat melamar'}</span></div></div><button class="x" data-close aria-label="Tutup">✕</button></div>
   <p class="small muted">Dibuka ${esc(fmtDT(j.Tgl_Buka))} · Batas pendaftaran ${esc(fmtDT(j.Batas_Waktu_Tutup))}</p>
   <h3>Deskripsi pekerjaan</h3><ul>${lines(j.Deskripsi)}</ul><h3>Kualifikasi</h3><ul>${lines(j.Kualifikasi)}</ul>
   <div class="row" style="margin-top:16px">${applied?'<span class="chip">Kamu sudah melamar posisi ini</span><a class="btn ghost" href="#lamaran">Lihat status</a>':st==='Open'?`<button id="applyBtn">Lamar posisi ini</button>`:`<button disabled>${st==='Soon'?'Belum dibuka':'Pendaftaran sudah ditutup'}</button>`}</div>`);
@@ -2809,19 +2833,21 @@ function letterHTML(u,j,sig,pil){
 function makeQR(text){const q=qrcode(0,'M');q.addData(unescape(encodeURIComponent(text)));q.make();return q.createDataURL(6,4)}
 function prefModal(j){
   const last=[...S.me.apps].sort((a,b)=>new Date(b.Tgl_Apply)-new Date(a.Tgl_Apply))[0]||{};
+  const fixed=kotaOf(j);
+  const prev=[last.Pref_Kota_1,last.Pref_Kota_2].filter(Boolean).filter(k=>!fixed.length||fixed.includes(k));
+  const init=fixed.length===1?[fixed[0]]:prev.slice(0,MAX_KOTA);
   modal(`<div class="head"><h2>Preferensi penempatan</h2><button class="x" data-close aria-label="Tutup">✕</button></div>
-  <p class="small muted">Langkah 1 dari 2 untuk melamar <b>${esc(j.Judul_Posisi)}</b>. ${j.Lokasi?`Kota penempatan yang dibuka untuk posisi ini: <b>${esc(j.Lokasi)}</b>. `:'Posisi ini penempatannya fleksibel, jadi silakan pilih kota yang kamu inginkan. '}Penempatan akhir ditentukan tim HR, dan pilihan kamu jadi bahan pertimbangan.</p>
-  <datalist id="kotaJob">${[...new Set(String(j.Lokasi||'').split(',').map(x=>x.trim()).filter(Boolean).concat(KOTA))].map(k=>`<option value="${esc(k)}">`).join('')}</datalist>
-  <form id="pf" novalidate><div class="grid2"><div class="field"><label class="req" for="k1">Kota pilihan utama</label><input id="k1" list="kotaJob" autocomplete="off" value="${esc(last.Pref_Kota_1||'')}"></div>
-  <div class="field"><label for="k2">Kota pilihan kedua</label><input id="k2" list="kotaJob" autocomplete="off" placeholder="Opsional" value="${esc(last.Pref_Kota_2||'')}"></div></div>
+  <p class="small muted">Langkah 1 dari 2 untuk melamar <b>${esc(j.Judul_Posisi)}</b>. ${fixed.length?`Posisi ini dibuka untuk kota: <b>${esc(fixed.join(', '))}</b>. Pilih maksimal ${MAX_KOTA} kota dari daftar itu.`:`Penempatan posisi ini fleksibel. Pilih maksimal ${MAX_KOTA} kota yang kamu minati, atau ketik kota lain.`} Penempatan akhir ditentukan tim HR, dan pilihan kamu jadi bahan pertimbangan.</p>
+  <form id="pf" novalidate><div class="field"><label class="req">Kota yang diminati (maks. ${MAX_KOTA})</label><div id="kp"></div><div class="hint">Kota yang dipilih pertama jadi pilihan utama.</div></div>
   <div class="field"><label class="req">Alasan memilih kota tersebut</label><div class="yn" id="alBox" style="flex-direction:column;align-items:stretch">${ALASAN.map(a=>`<label><input type="radio" name="al" value="${esc(a)}" ${last.Alasan_Pref===a?'checked':''}> ${esc(a)}</label>`).join('')}</div></div>
   <div class="field"><label for="ket" id="ketL">Keterangan tambahan</label><textarea id="ket" style="min-height:70px" placeholder="Misalnya: rumah saya di Cibinong, 20 menit dari pusat kota Bogor.">${esc(last.Ket_Alasan||'')}</textarea></div>
   <div class="err" id="per"></div><div class="row"><button>Lanjut ke persetujuan data</button><button type="button" class="ghost" data-close>Batal</button></div></form>`);
+  const picker=cityPicker($('#kp'),{options:fixed.length?fixed:KOTA,selected:init,max:MAX_KOTA,custom:!fixed.length,onChange:()=>{$('#per').textContent=''}});
   const sync=()=>{const v=($('input[name=al]:checked')||{}).value;$('#ketL').className=v==='Lainnya'?'req':''};sync();$('#alBox').onchange=sync;
-  $('#pf').onsubmit=e=>{e.preventDefault();const k1=$('#k1').value.trim(),k2=$('#k2').value.trim(),al=($('input[name=al]:checked')||{}).value,ket=$('#ket').value.trim();
-    const er=!k1?'Isi kota pilihan utama.':!al?'Pilih alasannya.':al==='Lainnya'&&!ket?'Tuliskan alasannya di keterangan.':k2&&k2.toLowerCase()===k1.toLowerCase()?'Kota pilihan kedua sama dengan pilihan utama.':'';
+  $('#pf').onsubmit=e=>{e.preventDefault();const ks=picker.get(),al=($('input[name=al]:checked')||{}).value,ket=$('#ket').value.trim();
+    const er=!ks.length?'Pilih minimal 1 kota yang kamu minati.':!al?'Pilih alasannya.':al==='Lainnya'&&!ket?'Tuliskan alasannya di keterangan.':'';
     if(er){$('#per').textContent=er;return}
-    pdpModal(j,{Pref_Kota_1:k1,Pref_Kota_2:k2,Alasan_Pref:al,Ket_Alasan:ket})};
+    pdpModal(j,{Pref_Kota_1:ks[0],Pref_Kota_2:ks[1]||'',Alasan_Pref:al,Ket_Alasan:ket})};
 }
 function pdpModal(j,pref){
   const u=S.me.user;let sig=null,pil=u.Simpan_Data==='Ya'||u.Simpan_Data==='Tidak'?u.Simpan_Data:'';
@@ -2900,7 +2926,7 @@ async function viewProfile(){
   ${m.length?`<div class="agree small" style="background:var(--amber-bg);color:var(--amber)">Masih perlu dilengkapi sebelum melamar: ${esc(m.join(', '))}.</div>`:''}
   <form id="f" class="card" novalidate>
   <h3>Foto &amp; CV</h3><div class="row" style="margin-bottom:16px;align-items:flex-start">
-   <img id="av" class="avatar" alt="Foto profil" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' fill='%23eafaf2'/%3E%3Ccircle cx='48' cy='38' r='16' fill='%2300a862'/%3E%3Cpath d='M18 86c4-18 18-26 30-26s26 8 30 26' fill='%2300a862'/%3E%3C/svg%3E">
+   <img id="av" class="avatar" alt="Foto profil" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' fill='%23e6f6f3'/%3E%3Ccircle cx='48' cy='38' r='16' fill='%2300a693'/%3E%3Cpath d='M18 86c4-18 18-26 30-26s26 8 30 26' fill='%2300a693'/%3E%3C/svg%3E">
    <div style="flex:1;min-width:220px"><div class="field"><label for="foto" class="req">Foto profil</label><input type="file" id="foto" accept="image/jpeg,image/png"><div class="hint">JPG atau PNG, maksimal 2 MB.</div></div>
    <div class="field"><label for="cv" class="req">File CV</label><input type="file" id="cv" accept="application/pdf"><div class="hint" id="cvInfo">PDF, maksimal 5 MB.${u.URL_CV?' CV sudah terunggah. Pilih file baru untuk mengganti.':''}</div></div></div></div>
   <h3>Data diri</h3><div class="grid2">
@@ -3160,17 +3186,24 @@ function jobForm(j,preset){
   <form id="jf"><div class="grid2"><div class="field"><label class="req" for="Judul_Posisi">Judul posisi</label><input id="Judul_Posisi" required></div>
    <div class="field"><label class="req" for="Perusahaan">Nama perusahaan</label><input id="Perusahaan" required></div>
    <div class="field"><label class="req" for="Departemen">Departemen</label><input id="Departemen" list="depList" required placeholder="Pilih atau ketik departemen baru"><datalist id="depList">${[...new Set(S.admin.jobs.map(x=>x.Departemen).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
-   <div class="field"><label for="Lokasi">Kota penempatan (opsional)</label><input id="Lokasi" list="kotaList" placeholder="Boleh dikosongkan"><div class="hint">Isi satu atau beberapa kota, pisahkan dengan koma. Kosongkan kalau penempatan fleksibel, nanti pelamar memilih kota sendiri.</div></div>
+   <div></div>
    <div class="field"><label class="req" for="Tgl_Buka">Tanggal &amp; jam buka</label><input id="Tgl_Buka" type="datetime-local" required></div>
    <div class="field"><label class="req" for="Batas_Waktu_Tutup">Batas waktu tutup</label><input id="Batas_Waktu_Tutup" type="datetime-local" required></div></div>
+  <div class="field"><label>Kota penempatan</label><div class="pmode yn" id="pmode"><label><input type="radio" name="pm" value="flex"> Fleksibel (pelamar pilih kota sendiri)</label><label><input type="radio" name="pm" value="fix"> Kota tertentu</label></div>
+   <div id="jkWrap"><div id="jk"></div><div class="hint">Pelamar hanya bisa memilih (maks. 2) dari kota yang kamu centang di sini.</div></div></div>
   <div class="field"><label class="req" for="Deskripsi">Deskripsi / tugas utama</label><textarea id="Deskripsi" required></textarea><div class="hint">Satu poin per baris.</div></div>
   <div class="field"><label class="req" for="Kualifikasi">Persyaratan / kualifikasi</label><textarea id="Kualifikasi" required></textarea><div class="hint">Satu poin per baris.</div></div>
   <div class="err" id="jer"></div><div class="row"><button>Simpan posisi</button><button type="button" class="ghost" data-close>Batal</button></div></form>`);
-  for(const k of['Judul_Posisi','Perusahaan','Departemen','Lokasi','Deskripsi','Kualifikasi'])$('#'+k).value=n[k]||'';
+  for(const k of['Judul_Posisi','Perusahaan','Departemen','Deskripsi','Kualifikasi'])$('#'+k).value=n[k]||'';
+  const used=[...new Set(S.admin.jobs.flatMap(kotaOf))];
+  const jk=cityPicker($('#jk'),{options:[...new Set([...KOTA,...used])],selected:kotaOf(n),max:0,custom:true,onChange:()=>{$('#jer').textContent=''}});
+  const pm=kotaOf(n).length?'fix':'flex';$(`input[name=pm][value=${pm}]`).checked=true;
+  const pmSync=()=>{$('#jkWrap').classList.toggle('hide',$('input[name=pm]:checked').value!=='fix')};pmSync();$('#pmode').onchange=pmSync;
   $('#Tgl_Buka').value=toLocalInput(n.Tgl_Buka);$('#Batas_Waktu_Tutup').value=toLocalInput(n.Batas_Waktu_Tutup);
   $('#jf').onsubmit=async e=>{e.preventDefault();const o={...(j||{})};
-    for(const k of['Judul_Posisi','Perusahaan','Departemen','Lokasi','Deskripsi','Kualifikasi'])o[k]=$('#'+k).value.trim();
-    o.Lokasi=o.Lokasi.split(',').map(x=>x.trim()).filter(Boolean).join(', ');
+    for(const k of['Judul_Posisi','Perusahaan','Departemen','Deskripsi','Kualifikasi'])o[k]=$('#'+k).value.trim();
+    const fix=$('input[name=pm]:checked').value==='fix';o.Lokasi=fix?jk.get().join(', '):'';
+    if(fix&&!o.Lokasi){$('#jer').textContent='Pilih minimal 1 kota, atau ubah ke "Fleksibel".';return}
     const b=new Date($('#Tgl_Buka').value),c=new Date($('#Batas_Waktu_Tutup').value);
     if(isNaN(b)||isNaN(c)){$('#jer').textContent='Tanggal buka dan tutup wajib diisi.';return}
     if(c<=b){$('#jer').textContent='Batas waktu tutup harus setelah tanggal buka.';return}

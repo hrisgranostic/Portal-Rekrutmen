@@ -310,6 +310,10 @@ const API = {
       if (['Ya', 'Tidak'].indexOf(d.simpan) < 0) fail_('Pilih dulu opsi penyimpanan data di surat PDP.');
       const pf = d.pref || {}, k1 = String(pf.Pref_Kota_1 || '').trim(), ket = String(pf.Ket_Alasan || '').trim();
       if (!k1 || ALASAN.indexOf(pf.Alasan_Pref) < 0 || (pf.Alasan_Pref === 'Lainnya' && !ket)) fail_('Lengkapi preferensi kota penempatan dan alasannya.');
+      const k2 = String(pf.Pref_Kota_2 || '').trim();
+      if (k2 && k2.toLowerCase() === k1.toLowerCase()) fail_('Dua kota pilihan tidak boleh sama.');
+      const fx = String(j.Lokasi || '').split(',').map(x => x.trim().toLowerCase()).filter(String);
+      if (fx.length && [k1, k2].filter(String).some(k => fx.indexOf(k.toLowerCase()) < 0)) fail_('Kota pilihan harus dari kota yang dibuka untuk posisi ini.');
       const need = PROFILE_REQ.filter(k => !String(u[k] || '').trim());
       if (need.length) fail_('Profil belum lengkap.');
       if (!rows_('Health_Screening').some(h => h.User_ID === u.User_ID)) fail_('Screening kesehatan belum diisi.');
@@ -323,7 +327,7 @@ const API = {
       const a = { App_ID: id_('APP'), User_ID: u.User_ID, Job_ID: j.Job_ID, Tgl_Apply: d.timestamp, Status_Tahapan: 'Applied', Status_Akhir: 'In Progress',
         Status_PDP: 'Agreed', QR_Payload: d.qrPayload, Doc_ID: d.docId, QR_Img: d.qrImg, URL_PDF_PDP: '', Catatan_Admin: '',
         Riwayat: JSON.stringify([{ s: 'Applied', at: d.timestamp }]), Pilihan_Simpan: d.simpan,
-        Pref_Kota_1: k1, Pref_Kota_2: String(pf.Pref_Kota_2 || '').trim(), Alasan_Pref: pf.Alasan_Pref, Ket_Alasan: ket, Penempatan: '' };
+        Pref_Kota_1: k1, Pref_Kota_2: k2, Alasan_Pref: pf.Alasan_Pref, Ket_Alasan: ket, Penempatan: '' };
       append_('Applications', a);
       update_('Users', 'User_ID', u.User_ID, { Simpan_Data: d.simpan });
       a.job = j;

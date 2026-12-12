@@ -15,6 +15,7 @@ const ADMIN_EMAIL = 'hr@perusahaan.com';     // email admin pertama
 const ADMIN_PASSWORD = 'GantiPasswordIni123'; // password admin pertama (ganti setelah setup)
 const NAMA_PORTAL = 'Portal Rekrutmen';
 const NAMA_PERUSAHAAN = 'PT PMU';
+const DISCLAIMER = 'Granostic tidak pernah memungut biaya apa pun di setiap tahapan rekrutmen, mulai dari pendaftaran, tes, wawancara, pemeriksaan kesehatan, sampai penerimaan kerja. Kalau ada pihak yang meminta transfer uang atas nama Granostic, itu penipuan. Jangan dibayar, dan laporkan ke hrga.granostic@gmail.com.';
 const SESSION_HOURS = 6;
 
 /* Teks surat PDP final (sumber: Template PDP Portal Rekrutmen). Halaman web otomatis ikut teks ini.
@@ -342,7 +343,7 @@ const API = {
       update_('Applications', 'App_ID', app.App_ID, { URL_PDF_PDP: file.getUrl() });
       app.URL_PDF_PDP = file.getUrl();
       MailApp.sendEmail({ to: u.Email, subject: NAMA_PORTAL + ' — Lamaran ' + app.job.Judul_Posisi + ' diterima',
-        htmlBody: '<p>Halo ' + escH_(u.Nama_Lengkap) + ',</p><p>Lamaran kamu untuk posisi <b>' + escH_(app.job.Judul_Posisi) + '</b> sudah kami terima. Terlampir salinan surat persetujuan pemrosesan data pribadi (PDP) yang kamu tanda tangani secara digital.</p><p>Pantau status lamaran kamu di ' + NAMA_PORTAL + '.</p>',
+        htmlBody: '<p>Halo ' + escH_(u.Nama_Lengkap) + ',</p><p>Lamaran kamu untuk posisi <b>' + escH_(app.job.Judul_Posisi) + '</b> sudah kami terima. Terlampir salinan surat persetujuan pemrosesan data pribadi (PDP) yang kamu tanda tangani secara digital.</p><p>Pantau status lamaran kamu di ' + NAMA_PORTAL + '.</p><p style="background:#fff4e0;border-left:4px solid #9a5b00;padding:10px 12px"><b>Penting:</b> ' + escH_(DISCLAIMER) + '</p>',
         attachments: [pdf] });
       emailed = true;
     } catch (e) { console.error('PDF/email gagal: ' + e); }

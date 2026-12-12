@@ -75,6 +75,11 @@ button[disabled]{background:var(--line);color:var(--muted);cursor:not-allowed;fi
 .chip.soon{background:var(--amber-bg);color:var(--amber)}
 .chip.red{background:var(--red-bg);color:var(--red)}
 .chip.gray{background:var(--line);color:var(--ink)}
+.nofee{display:flex;gap:12px;align-items:flex-start;background:var(--amber-bg);color:var(--ink);border:1px solid color-mix(in srgb,var(--amber) 35%,transparent);border-left:5px solid var(--amber);border-radius:12px;padding:14px 16px;margin:0 0 18px}
+.nofee svg{flex:none;width:26px;height:26px;color:var(--amber);margin-top:1px}
+.nofee b{display:block;color:var(--amber);margin-bottom:2px}
+.nofee p{margin:0;font-size:15px}
+.nofee.sm{padding:10px 12px;margin:12px 0}.nofee.sm p{font-size:14px}
 .cities{display:flex;flex-wrap:wrap;gap:8px}
 .city{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500;padding:8px 14px}
 .city.on{background:var(--mist);color:var(--green-d);border-color:var(--green);font-weight:600}
@@ -162,7 +167,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
   <nav class="menu" id="menu"></nav>
 </div></header>
 <main id="app"><div class="band wrap muted">Memuat…</div></main>
-<footer class="band"><div class="wrap row"><span>© <span id="yr"></span> <span id="footName">Portal Rekrutmen</span></span><span class="right">Data pribadi kamu diproses sesuai persetujuan yang kamu berikan.</span></div></footer>
+<footer class="band"><div class="wrap row"><span>© <span id="yr"></span> <span id="footName">Portal Rekrutmen</span></span><span class="right">Data pribadi kamu diproses sesuai persetujuan yang kamu berikan.</span></div><div class="wrap small" id="footFee" style="margin-top:10px"></div></footer>
 <div id="modal"></div>
 <datalist id="kotaList"></datalist>
 <div id="toast" class="toast hide" role="status" aria-live="polite"></div>
@@ -2473,6 +2478,9 @@ const CONFIG={
   API_URL:'https://script.google.com/macros/s/AKfycbwOQb5G_gisCC4fjyFy4cfA24SWYVNLb8S4xq-1jdMSrhk2OTs82UhTC__2dyvC_g1xsg/exec',
   NAMA_PORTAL:'Portal Rekrutmen',
   NAMA_PERUSAHAAN:'PT PMU',
+  /* Disclaimer bebas biaya (tampil di halaman lowongan, detail lowongan, pendaftaran, langkah melamar, dan footer) */
+  DISCLAIMER_JUDUL:'Rekrutmen Granostic tidak dipungut biaya',
+  DISCLAIMER:'Granostic tidak pernah memungut biaya apa pun di setiap tahapan rekrutmen, mulai dari pendaftaran, tes, wawancara, pemeriksaan kesehatan, sampai penerimaan kerja. Kalau ada pihak yang meminta transfer uang atas nama Granostic, itu penipuan. Jangan dibayar, dan laporkan ke hrga.granostic@gmail.com.',
   /* Teks surat PDP final (sumber: Template PDP Portal Rekrutmen). {{PILIHAN_SIMPAN}} diganti otomatis dengan pilihan pelamar. */
   PDP_HTML:`
 <p>Dengan ini, saya memberikan persetujuan secara sadar, sukarela, dan eksplisit kepada pengelola <b>Portal Rekrutmen</b> (<b>"Pengelola"</b>) beserta perusahaan yang membuka lowongan yang saya lamar melalui Portal Rekrutmen (<b>"Perusahaan Pemberi Kerja"</b>), yang bersama-sama disebut <b>"Kami"</b>, untuk memproses data pribadi saya sebagai pelamar (calon karyawan) sesuai dengan:</p>
@@ -2583,6 +2591,7 @@ function cityPicker(el,{options,selected=[],max=0,custom=true,onChange=()=>{}}){
   el.onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('cityAdd')){e.preventDefault();add()}};
   draw();return{get:()=>[...sel]};
 }
+const nofee=(sm)=>`<div class="nofee ${sm?'sm':''}" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 3 5.5v6c0 5 3.8 9.4 9 10.5 5.2-1.1 9-5.5 9-10.5v-6L12 2Zm-1 6h2v6h-2V8Zm0 8h2v2h-2v-2Z"/></svg><div><b>${esc(CONFIG.DISCLAIMER_JUDUL)}</b><p>${esc(CONFIG.DISCLAIMER)}</p></div></div>`;
 const lok=j=>kotaOf(j).join(', ')||'Penempatan fleksibel';
 const EDU=['SD','SMP','SMA/SMK','D1','D2','D3','D4/S1','S2','S3'];
 const AGAMA=['Islam','Kristen Protestan','Katolik','Hindu','Buddha','Konghucu','Kepercayaan lainnya'];
@@ -2778,7 +2787,7 @@ async function viewJobs(){
   app(`<section class="hero band"><div class="wrap"><h1>Mari berkarier bersama kami</h1>
   <p>Lihat posisi yang sedang dibuka dan kirim lamaran kamu secara online. Cukup buat akun, lengkapi profil sekali, lalu pantau perkembangan lamaran langsung dari sini.</p>
   <div class="search"><input id="fq" placeholder="Cari posisi yang kamu minati" aria-label="Cari lowongan" value="${esc(S.filters.q)}"></div></div></section>
-  <section class="band"><div class="wrap"><div class="row" style="margin-bottom:14px"><h2 style="margin:0">Lowongan</h2><span id="jcount" class="muted"></span>
+  <section class="band"><div class="wrap">${nofee()}<div class="row" style="margin-bottom:14px"><h2 style="margin:0">Lowongan</h2><span id="jcount" class="muted"></span>
   <label class="row small right" style="margin:0;font-weight:400"><input type="checkbox" id="fc" style="width:18px;min-height:18px;height:18px;accent-color:var(--green)"> Tampilkan yang sudah ditutup</label></div>
   <div id="jobs" class="jobs"></div></div></section>`);
   S.jobs=await api('jobs.list');
@@ -2804,7 +2813,7 @@ function openJob(id){
   <div class="meta"><span>${esc(j.Perusahaan)}</span><span>${kotaOf(j).length?'Kota penempatan: '+esc(kotaOf(j).join(', ')):'Penempatan fleksibel, kamu bisa pilih kota saat melamar'}</span></div></div><button class="x" data-close aria-label="Tutup">✕</button></div>
   <p class="small muted">Dibuka ${esc(fmtDT(j.Tgl_Buka))} · Batas pendaftaran ${esc(fmtDT(j.Batas_Waktu_Tutup))}</p>
   <h3>Deskripsi pekerjaan</h3><ul>${lines(j.Deskripsi)}</ul><h3>Kualifikasi</h3><ul>${lines(j.Kualifikasi)}</ul>
-  <div class="row" style="margin-top:16px">${applied?'<span class="chip">Kamu sudah melamar posisi ini</span><a class="btn ghost" href="#lamaran">Lihat status</a>':st==='Open'?`<button id="applyBtn">Lamar posisi ini</button>`:`<button disabled>${st==='Soon'?'Belum dibuka':'Pendaftaran sudah ditutup'}</button>`}</div>`);
+  ${nofee(true)}<div class="row" style="margin-top:16px">${applied?'<span class="chip">Kamu sudah melamar posisi ini</span><a class="btn ghost" href="#lamaran">Lihat status</a>':st==='Open'?`<button id="applyBtn">Lamar posisi ini</button>`:`<button disabled>${st==='Soon'?'Belum dibuka':'Pendaftaran sudah ditutup'}</button>`}</div>`);
   const b=$('#applyBtn');if(b)b.onclick=()=>startApply(j);
 }
 
@@ -2838,6 +2847,7 @@ function prefModal(j){
   const init=fixed.length===1?[fixed[0]]:prev.slice(0,MAX_KOTA);
   modal(`<div class="head"><h2>Preferensi penempatan</h2><button class="x" data-close aria-label="Tutup">✕</button></div>
   <p class="small muted">Langkah 1 dari 2 untuk melamar <b>${esc(j.Judul_Posisi)}</b>. ${fixed.length?`Posisi ini dibuka untuk kota: <b>${esc(fixed.join(', '))}</b>. Pilih maksimal ${MAX_KOTA} kota dari daftar itu.`:`Penempatan posisi ini fleksibel. Pilih maksimal ${MAX_KOTA} kota yang kamu minati, atau ketik kota lain.`} Penempatan akhir ditentukan tim HR, dan pilihan kamu jadi bahan pertimbangan.</p>
+  ${nofee(true)}
   <form id="pf" novalidate><div class="field"><label class="req">Kota yang diminati (maks. ${MAX_KOTA})</label><div id="kp"></div><div class="hint">Kota yang dipilih pertama jadi pilihan utama.</div></div>
   <div class="field"><label class="req">Alasan memilih kota tersebut</label><div class="yn" id="alBox" style="flex-direction:column;align-items:stretch">${ALASAN.map(a=>`<label><input type="radio" name="al" value="${esc(a)}" ${last.Alasan_Pref===a?'checked':''}> ${esc(a)}</label>`).join('')}</div></div>
   <div class="field"><label for="ket" id="ketL">Keterangan tambahan</label><textarea id="ket" style="min-height:70px" placeholder="Misalnya: rumah saya di Cibinong, 20 menit dari pusat kota Bogor.">${esc(last.Ket_Alasan||'')}</textarea></div>
@@ -2891,7 +2901,7 @@ function viewLogin(){
 }
 function afterAuth(){const j=S.afterLogin;S.afterLogin=null;if(j){go('lowongan');setTimeout(()=>openJob(j),300)}else go('lamaran')}
 function viewRegister(){
-  app(`<section class="band"><div class="narrow card"><h2>Buat akun pelamar</h2><p class="muted small">Sudah punya akun? <a href="#masuk">Masuk</a>.</p>
+  app(`<section class="band"><div class="narrow card"><h2>Buat akun pelamar</h2><p class="muted small">Sudah punya akun? <a href="#masuk">Masuk</a>.</p>${nofee(true)}
   <form id="f" novalidate><div class="field"><label for="nm" class="req">Nama lengkap sesuai KTP</label><input id="nm" autocomplete="name" required></div>
   <div class="field"><label for="em" class="req">Email</label><input id="em" type="email" autocomplete="email" required></div>
   <div class="field"><label for="nik" class="req">NIK (16 digit)</label><input id="nik" inputmode="numeric" maxlength="16" required><div class="hint">Satu NIK hanya bisa dipakai untuk satu akun.</div></div>
@@ -3221,7 +3231,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHT
 
 /* ============ START ============ */
 async function loadConfig(){if(DEMO)return;try{const c=await api('config.get');if(c&&c.PDP_HTML)CONFIG.PDP_HTML=c.PDP_HTML;if(c&&c.NAMA_PERUSAHAAN)CONFIG.NAMA_PERUSAHAAN=c.NAMA_PERUSAHAAN}catch(e){}}
-document.title=CONFIG.NAMA_PORTAL;$('#brandName').textContent=CONFIG.NAMA_PORTAL;$('#footName').textContent=CONFIG.NAMA_PORTAL;$('#yr').textContent=new Date().getFullYear();
+$('#footFee').textContent=CONFIG.DISCLAIMER;document.title=CONFIG.NAMA_PORTAL;$('#brandName').textContent=CONFIG.NAMA_PORTAL;$('#footName').textContent=CONFIG.NAMA_PORTAL;$('#yr').textContent=new Date().getFullYear();
 if(DEMO)$('#demoBar').classList.remove('hide');
 $('#kotaList').innerHTML=KOTA.map(k=>`<option value="${k}">`).join('');
 window.addEventListener('hashchange',render);
